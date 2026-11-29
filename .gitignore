@@ -1,0 +1,5 @@
+diffsynth.egg-info/
+/data/
+/results/
+/models/
+__pycache__

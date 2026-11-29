@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guided-stitching-inference"
+version = "0.1.0"
+description = "DA3 and FLUX.2-klein image stitching inference"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "torch", "torchvision", "transformers==4.57.6", "einops", "numpy<2", "Pillow",
+    "safetensors", "huggingface-hub", "modelscope", "opencv-python", "tqdm",
+]
+
+[tool.setuptools.packages.find]
+include = ["diffsynth", "diffsynth.*", "stitching", "stitching.*"]
