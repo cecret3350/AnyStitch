@@ -1,67 +1,1043 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AnyStitch — generative large parallax image stitching." />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f0">
+  <meta name="description" content="Explore AnyStitch, a generative method for stitching photographs taken from different positions into wide panoramas. ACM TOG, SIGGRAPH Asia 2026.">
   <title>AnyStitch — Generative Large Parallax Image Stitching</title>
-  <link rel="stylesheet" href="styles.css?v=20261101-2" />
+  <link rel="stylesheet" href="styles.css?v=45ca39e15402">
+  <script src="script.js?v=a9f37533da58" defer></script>
 </head>
-<body>
-  <div class="grain"></div>
-  <header class="nav-wrap">
-    <nav class="nav container">
-      <a class="brand" href="#top" aria-label="AnyStitch home"><span class="brand-mark">✳</span> AnyStitch</a>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="Main navigation">
+      <a class="wordmark" href="#top" aria-label="AnyStitch home"><span class="mark" aria-hidden="true">✳</span>AnyStitch</a>
       <div class="nav-links">
-        <a href="#overview">Overview</a><a href="#method">Method</a><a href="#citation">Citation</a>
+        <a href="#method">Method</a>
+        <a href="#method-comparison">Compare</a>
+        <a href="#applications">Applications</a>
+        <a href="#citation">Citation</a>
+        <a class="nav-paper" href="assets/research/anystitch-paper.pdf">Paper</a>
       </div>
-      <div class="nav-actions"><a class="pill ghost nav-pill" href="https://drive.google.com/file/d/1dUV4DpV94EwuqOzuo6I0BkYwEPZ2XCZx/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Paper <span>↗</span></a><a class="pill ghost nav-pill" href="https://github.com/cecret3350/AnyStitch" target="_blank" rel="noopener noreferrer">Code <span>↗</span></a><a class="pill ghost nav-pill" href="https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Dataset <span>↗</span></a><span class="pill ghost nav-pill nav-pill-muted">Demo <span>↗</span></span></div>
-      <button class="menu" aria-label="Open menu">☰</button>
     </nav>
   </header>
 
-  <main id="top">
-    <section class="hero container" id="overview">
-      <div class="eyebrow"><span class="dot"></span><span class="venue venue-primary">ACM TOG</span><span class="venue venue-secondary">SIGGRAPH ASIA 2026</span></div>
-      <h1>AnyStitch</h1>
-      <p class="hero-subtitle">Generative Large Parallax Image Stitching</p>
-      <p class="hero-lede">AnyStitch turns casually captured views into coherent, high-resolution panoramas — even when large parallax makes traditional stitching break.</p>
-      <div class="hero-cta"><a class="pill solid large" href="#method">Explore the method <span>↓</span></a></div>
-      <div class="hero-art">
-        <img src="assets/teaser.png" alt="AnyStitch teaser showing 2-view, 10-view and 22-view panorama stitching results" />
+  <main id="main">
+    <section class="shell" aria-labelledby="title">
+      <div class="masthead">
+        <div>
+          <p class="venue"><span>SIGGRAPH Asia 2026</span><i aria-hidden="true"></i><span class="journal-long">ACM Transactions on Graphics</span><abbr class="journal-short" title="ACM Transactions on Graphics">ACM TOG</abbr></p>
+          <h1 id="title">AnyStitch</h1>
+          <p class="paper-title">Generative Large Parallax Image Stitching</p>
+        </div>
+        <div class="byline">
+          <p class="authors">
+            <a href="https://orcid.org/0009-0006-8283-3664">Zixuan Chen</a>,
+            <a href="https://orcid.org/0000-0002-1313-8717">Lingen Li</a>,
+            <a href="https://orcid.org/0000-0002-1642-0750">Junhao Zhuang</a>,
+            <a href="https://orcid.org/0009-0003-2608-2673">Ruikang Li</a>,
+            <a href="https://orcid.org/0000-0001-5031-6618">Tianfan Xue</a>
+          </p>
+          <details class="affiliations">
+            <summary>Author affiliations</summary>
+            <p>Chen, Lingen Li, Ruikang Li and Xue are with The Chinese University of Hong Kong. Zhuang is with Tsinghua University. Xue is also affiliated with Shanghai AI Laboratory and CPII under InnoHK.</p>
+          </details>
+          <div class="resources" aria-label="Project resources">
+            <a href="https://github.com/cecret3350/AnyStitch">GitHub</a>
+            <a href="https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=drive_link">Dataset</a>
+          </div>
+        </div>
+      </div>
+      <figure class="intro-demo" id="shenzhen-demo">
+        <video controls playsinline preload="none" width="1920" height="1080" poster="assets/gallery/shenzhen-panorama-poster.webp" aria-labelledby="shenzhen-caption">
+          <source src="assets/gallery/shenzhen-panorama-v3.mp4" type="video/mp4">
+          <a href="assets/gallery/shenzhen-panorama-v3.mp4">Watch the Shenzhen panorama demo</a>
+        </video>
+        <figcaption id="shenzhen-caption">A 104.47-megapixel panorama of Shenzhen at dusk, stitched from 23 views.</figcaption>
+      </figure>
+    </section>
+
+    <section id="method" class="shell method section-line" aria-labelledby="method-title">
+      <div class="section-intro">
+        <h2 id="method-title" class="section-title">How AnyStitch works</h2>
+        <p>Given photographs taken from different positions, AnyStitch combines two priors to generate a panorama from a chosen viewpoint.</p>
+      </div>
+
+      <div class="prior-walkthrough">
+        <div class="prior-notes">
+          <section aria-labelledby="geometry-prior-title">
+            <h3 id="geometry-prior-title">3D prior</h3>
+            <p>A 3D feed-forward model jointly estimates camera poses and depth maps. We lift the two photos into a shared point cloud and project it into the target view.</p>
+          </section>
+          <section aria-labelledby="generative-prior-title">
+            <h3 id="generative-prior-title">Generative prior</h3>
+            <p>The projection leaves a hole along the roof and doubles a tower in the skyline. A diffusion transformer uses the original image features and their projected positions to generate the panorama.</p>
+            <a class="quiet-link" href="assets/method-figures/sydney-average-anystitch.webp">Open the generated panorama</a>
+          </section>
+        </div>
+        <figure class="prior-player" aria-label="From the input photographs to the generated panorama">
+          <span class="prior-anchor" id="method-geometry" aria-hidden="true"></span>
+          <span class="prior-anchor" id="method-generative" aria-hidden="true"></span>
+          <div class="prior-stage" id="prior-stage">
+            <video id="geometry-process" controls muted playsinline preload="metadata" width="1280" height="720" poster="assets/method-figures/geometry-process-poster.webp?v=feed-forward" aria-label="A 3D feed-forward model estimates poses and depth maps for two Sydney Harbour photos. Their pixels form a shared point cloud, shown from a camera halfway between the inputs."><source src="assets/method-figures/geometry-process.mp4?v=feed-forward" type="video/mp4"><a href="assets/method-figures/geometry-process.mp4?v=feed-forward">Open the 3D reconstruction sequence</a></video>
+            <div class="compare-stage generative-compare" id="generative-compare" hidden>
+              <img src="assets/method-figures/sydney-average-anystitch.webp" width="1521" height="728" decoding="async" draggable="false" alt="Generated Sydney panorama with a single tower outline, a continuous roof edge and a clean waterfront pole.">
+              <div class="compare-before">
+                <img src="assets/method-figures/sydney-average-prestitch.webp" width="1521" height="728" decoding="async" draggable="false" alt="Geometric projection at the same target camera. Three outlines locate a doubled tower, a hole along an Opera House sail and stray points by the waterfront pole.">
+                <span class="projection-mark tower-mark" aria-hidden="true"><span>Doubled tower</span></span>
+                <span class="projection-mark sail-mark" aria-hidden="true"><span>Occlusion hole</span></span>
+                <span class="projection-mark pole-mark" aria-hidden="true"><span>Stray points</span></span>
+              </div>
+              <div class="split-line" aria-hidden="true"></div>
+              <span class="split-handle" aria-hidden="true"></span>
+              <input id="generative-divider" type="range" min="0" max="100" value="100" aria-label="Amount of the geometric projection visible on the left">
+            </div>
+            <span class="prior-compare-hint" hidden>Drag the white divider to compare.</span>
+          </div>
+          <figcaption class="prior-transport" hidden>
+            <button type="button" id="prior-play" aria-controls="prior-stage">Play</button>
+            <div class="prior-chapters" role="group" aria-label="Choose a stage">
+              <button type="button" aria-controls="prior-stage" data-start="0" aria-current="step">Pose + depth</button>
+              <button type="button" aria-controls="prior-stage" data-start="4.5">Point cloud</button>
+              <button type="button" aria-controls="prior-stage" data-start="9.2">Target view</button>
+              <button type="button" aria-controls="prior-stage" data-reveal>Generate</button>
+            </div>
+          </figcaption>
+          <noscript><p class="prior-fallback">After the camera reaches the target view, compare the <a href="assets/method-figures/sydney-average-prestitch.webp">projection</a> with the <a href="assets/method-figures/sydney-average-anystitch.webp">generated panorama</a>.</p></noscript>
+        </figure>
+      </div>
+
+      <nav id="method-challenges" class="challenge-overview" aria-labelledby="challenges-title">
+        <h3 id="challenges-title" class="section-title">Two challenges</h3>
+        <div class="challenge-links">
+          <a id="tab-fidelity" href="#method-fidelity">Fidelity <span>Fine details and their positions</span></a>
+          <a id="tab-scale" href="#method-windows">Scale <span>Any number of inputs, any output resolution</span></a>
+        </div>
+      </nav>
+
+      <article id="method-fidelity" class="method-chapter" aria-label="Fidelity">
+        <section id="method-rgb" class="challenge-step" aria-labelledby="rgb-title">
+          <div class="step-copy" id="fidelity-title">
+            <h4 id="rgb-title">RGB conditioning warps the pixels first</h4>
+            <p>The baseline warps each photo into the target view using depth and camera pose. A diffusion transformer uses the warped images to denoise the panorama. Gaps along the crane’s boom change its generated outline.</p>
+            <fieldset class="result-viewer">
+              <legend>Compare the crane</legend>
+              <div class="result-picker">
+                <input type="radio" id="result-rgb-1" name="result-rgb">
+                <label for="result-rgb-1">Input view 2</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1208 680" role="img" aria-label="Input view 2 with the crane outlined.">
+                      <image href="assets/method-figures/crane-scene.webp" width="1208" height="680" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="0" y="97" width="96" height="236"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-talk/detail-input.webp" width="96" height="236" alt="The thin diagonal crane boom in the original photograph.">
+                </figure>
+                <input type="radio" id="result-rgb-2" name="result-rgb">
+                <label for="result-rgb-2">Warped RGB</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1521 728" role="img" aria-label="Warped RGB panorama with the crane outlined.">
+                      <image href="assets/method-figures/sydney-average-prestitch.webp" width="1521" height="728" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="4" y="105" width="102" height="250"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-figures/crane-warped-detail.webp" width="102" height="250" alt="Black gaps interrupt the crane and the surrounding building in the projected pixels.">
+                </figure>
+                <input type="radio" id="result-rgb-3" name="result-rgb" checked>
+                <label for="result-rgb-3">RGB baseline</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1521 728" role="img" aria-label="RGB-conditioned panorama with the crane outlined.">
+                      <image href="assets/method-figures/sydney-average-rgb-baseline.webp" width="1521" height="728" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="4" y="105" width="102" height="250"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-figures/crane-rgb-detail.webp" width="102" height="250" alt="The RGB-conditioned output fills the gaps but changes the crane’s outline.">
+                </figure>
+              </div>
+            </fieldset>
+          </div>
+          <div class="challenge-media fidelity-media">
+            <div class="rgb-pipeline" role="group" aria-label="The RGB baseline feeds the two projected images and noisy target latent into the diffusion transformer">
+              <div class="rgb-inputs">
+                <figure><img src="assets/method-figures/projected-view-1.webp" width="240" height="115" loading="lazy" alt="First Sydney Harbour photo projected into the target view."><figcaption>Warped view 1</figcaption></figure>
+                <figure><img src="assets/method-figures/projected-view-2.webp" width="240" height="115" loading="lazy" alt="Second photo projected into the same target view."><figcaption>Warped view 2</figcaption></figure>
+                <figure><img src="assets/method-figures/target-noise.webp" width="156" height="74" loading="lazy" alt="Noise in the target panorama’s latent grid."><figcaption>Noisy target latent</figcaption></figure>
+              </div>
+              <div class="merge-path" aria-hidden="true"></div>
+              <div class="denoiser"><strong>Diffusion transformer</strong><span>Denoise the target panorama</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="method-projected" class="challenge-step" aria-labelledby="projected-title">
+          <div class="step-copy">
+            <h4 id="projected-title">Projected RoPE moves the patch coordinates</h4>
+            <p>Each token keeps its original patch feature. Depth and camera pose project its position onto the panorama. Rotary positional encoding (RoPE) uses those coordinates to guide attention to the intact crane.</p>
+            <fieldset class="result-viewer">
+              <legend>Compare the crane</legend>
+              <div class="result-picker">
+                <input type="radio" id="result-projected-1" name="result-projected">
+                <label for="result-projected-1">Input view 2</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1208 680" role="img" aria-label="Input view 2 with the crane outlined.">
+                      <image href="assets/method-figures/crane-scene.webp" width="1208" height="680" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="0" y="97" width="96" height="236"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-talk/detail-input.webp" width="96" height="236" alt="The thin diagonal crane boom in the original photograph.">
+                </figure>
+                <input type="radio" id="result-projected-2" name="result-projected">
+                <label for="result-projected-2">RGB baseline</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1521 728" role="img" aria-label="RGB-conditioned panorama with the crane outlined.">
+                      <image href="assets/method-figures/sydney-average-rgb-baseline.webp" width="1521" height="728" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="4" y="105" width="102" height="250"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-figures/crane-rgb-detail.webp" width="102" height="250" alt="The RGB-conditioned output fills the gaps but changes the crane’s outline.">
+                </figure>
+                <input type="radio" id="result-projected-3" name="result-projected" checked>
+                <label for="result-projected-3">Projected RoPE</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1521 728" role="img" aria-label="Projected RoPE panorama with the crane outlined.">
+                      <image href="assets/method-figures/sydney-average-projected-rope.webp" width="1521" height="728" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="4" y="105" width="102" height="250"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-figures/crane-projected-detail.webp" width="102" height="250" alt="Projected RoPE recovers the slender boom visible in the source photograph.">
+                </figure>
+              </div>
+            </fieldset>
+          </div>
+          <div class="challenge-media fidelity-media">
+            <figure class="patch-projection" aria-label="Input coordinates (u, v) and target coordinates (u′, v′) both start at (0, 0) in the top left. The horizontal axes point right and the vertical axes point down.">
+              <div class="projection-headings"><span>Input view 2</span><span>Target view</span></div>
+              <div class="projection-film">
+                <video id="projection-motion" controls muted playsinline preload="metadata" width="1440" height="400" poster="assets/method-figures/crane-patch-projection.webp" aria-label="Depth and camera pose project patches from input view 2 to the target panorama. The outline follows a patch on the crane’s boom."><source src="assets/method-figures/crane-patch-projection.mp4" type="video/mp4"><a href="assets/method-figures/crane-patch-projection.mp4">Open the patch projection animation</a></video>
+                <div class="image-axes" data-view="source" aria-hidden="true">
+                  <span class="axis-origin">(0, 0)</span>
+                  <span class="axis-u"><i>u</i></span>
+                  <span class="axis-v"><i>v</i></span>
+                </div>
+                <div class="projection-transfer"><span>Depth + pose</span><span aria-hidden="true">→</span></div>
+                <div class="image-axes" data-view="target" aria-hidden="true">
+                  <span class="axis-origin">(0, 0)</span>
+                  <span class="axis-u"><i>u′</i></span>
+                  <span class="axis-v"><i>v′</i></span>
+                </div>
+              </div>
+              <figcaption>
+                <span class="feature-key"><img src="assets/method-figures/crane-token.webp" width="16" height="16" loading="lazy" alt="">View 2 crane patch</span>
+                <span class="position-key">Spatial RoPE <b><span>(u, v)</span> → <span>(u′, v′)</span></b></span>
+              </figcaption>
+              <button class="projection-play" type="button" id="projection-play" aria-controls="projection-motion" hidden>Play projection</button>
+            </figure>
+          </div>
+        </section>
+
+        <section id="method-hierarchical" class="challenge-step" aria-labelledby="hierarchical-title">
+          <div class="step-copy">
+            <h4 id="hierarchical-title"><span class="hpr-project-copy">HPRoPE gives each patch two positions</span><span class="hpr-attention-copy">How self-attention uses both positions</span></h4>
+            <p id="pole-title" class="hpr-project-copy">Dense depth shifts the pole 12 pixels from its base. Hierarchical Projected RoPE projects each patch twice, using local depth and the photo’s median depth. The transformer uses both positions to guide attention.</p>
+            <p class="hpr-attention-copy">Both groups see the same input patches. The pole patch’s position affects how strongly a panorama query matches its key. The output projection combines the features retrieved by both groups to update the panorama token.</p>
+            <fieldset class="result-viewer">
+              <legend>Compare the pole</legend>
+              <div class="result-picker">
+                <input type="radio" id="result-hierarchical-1" name="result-hierarchical">
+                <label for="result-hierarchical-1">Input view 1</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1208 680" role="img" aria-label="Input view 1 with the pole outlined.">
+                      <image href="assets/method-figures/photo-source.webp" width="1208" height="680" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="231" y="549" width="86" height="115"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-talk/pole-reference.webp" width="86" height="115" alt="In the input photograph the pole meets the middle of its white base.">
+                </figure>
+                <input type="radio" id="result-hierarchical-2" name="result-hierarchical">
+                <label for="result-hierarchical-2">Projected RoPE</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1521 728" role="img" aria-label="Projected RoPE panorama with the pole outlined.">
+                      <image href="assets/method-figures/sydney-average-projected-rope.webp" width="1521" height="728" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="391" y="564" width="86" height="115"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-talk/pole-dense.webp" width="86" height="115" alt="The generated pole shifts to the right of the white base.">
+                </figure>
+                <input type="radio" id="result-hierarchical-3" name="result-hierarchical" checked>
+                <label for="result-hierarchical-3">HPRoPE</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1521 728" role="img" aria-label="HPRoPE panorama with the pole outlined.">
+                      <image href="assets/method-figures/sydney-average-anystitch.webp" width="1521" height="728" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="391" y="564" width="86" height="115"/>
+                    </svg>
+                  </div>
+                  <img class="result-detail" src="assets/method-talk/pole-hprope.webp" width="86" height="115" alt="The pole is aligned above the base in the final generated panorama.">
+                </figure>
+              </div>
+            </fieldset>
+          </div>
+          <div class="challenge-media fidelity-media">
+            <fieldset class="hpr-stages">
+              <legend>HPRoPE stages</legend>
+              <input type="radio" name="hpr-stage" id="hpr-stage-projection" aria-controls="hpr-projection" checked>
+              <label for="hpr-stage-projection">Patch projection</label>
+              <input type="radio" name="hpr-stage" id="hpr-stage-attention" aria-controls="hpr-attention">
+              <label for="hpr-stage-attention">Self-attention</label>
+              <div class="hpr-stage-body">
+                <figure id="hpr-projection" class="hpr-projection" aria-label="HPRoPE projects each input patch to two positions in the same target panorama.">
+                  <div class="hpr-film">
+                    <video id="hpr-motion" controls muted playsinline preload="none" width="1440" height="760" poster="assets/method-figures/hpr-patch-motion.webp" data-compact-poster="assets/method-figures/hpr-patch-motion-compact.webp" aria-label="Follow the marked pole patch from input view 1 to (450, 580) with dense depth and (533, 580) with view median depth.">
+                      <source src="assets/method-figures/hpr-patch-motion.mp4" data-compact-src="assets/method-figures/hpr-patch-motion-compact.mp4" type="video/mp4">
+                      <a href="assets/method-figures/hpr-patch-motion.mp4">Open the two-depth projection animation</a>
+                    </video>
+                    <svg class="hpr-fork hpr-fork-wide" viewBox="0 0 1440 760" aria-hidden="true" focusable="false">
+                      <path d="M648 380H700"/>
+                      <path class="to-dense" d="M700 380V215H766m-10-9 10 9-10 9"/>
+                      <path class="to-median" d="M700 380V590H766m-10-9 10 9-10 9"/>
+                    </svg>
+                    <svg class="hpr-fork hpr-fork-compact" viewBox="0 0 840 620" aria-hidden="true" focusable="false">
+                      <path class="to-dense" d="M210 250H148V311m-10-10 10 10 10-10"/>
+                      <path class="to-median" d="M630 250H692V311m-10-10 10 10 10-10"/>
+                    </svg>
+                    <div class="hpr-frame" data-plane="source">
+                      <div class="hpr-label"><strong>Input view 1</strong></div>
+                      <span class="image-axes" aria-hidden="true"><span class="axis-origin">(0, 0)</span><span class="axis-u"><i>u</i></span><span class="axis-v"><i>v</i></span></span>
+                    </div>
+                    <div class="hpr-frame" data-plane="dense">
+                      <div class="hpr-label"><strong>Dense depth</strong><span class="hpr-readout">(450, 580)</span></div>
+                      <span class="image-axes" aria-hidden="true"><span class="axis-origin">(0, 0)</span><span class="axis-u"><i>u<sub>d</sub></i></span><span class="axis-v"><i>v<sub>d</sub></i></span></span>
+                    </div>
+                    <div class="hpr-frame" data-plane="median">
+                      <div class="hpr-label"><strong>View median depth</strong><span class="hpr-readout">(533, 580)</span></div>
+                      <span class="image-axes" aria-hidden="true"><span class="axis-origin">(0, 0)</span><span class="axis-u"><i>u<sub>m</sub></i></span><span class="axis-v"><i>v<sub>m</sub></i></span></span>
+                    </div>
+                  </div>
+                  <figcaption class="hpr-transport">
+                    <span class="feature-key"><img src="assets/method-figures/token-pole.webp" width="16" height="16" loading="lazy" alt="">View 1 pole patch</span>
+                    <button class="projection-play" type="button" id="hpr-play" aria-controls="hpr-motion" hidden>Play projection</button>
+                  </figcaption>
+                </figure>
+                <figure id="hpr-attention" class="head-diagram" aria-label="One DiT self-attention layer uses both sets of projected positions.">
+                  <div class="head-inputs">
+                    <div class="head-input">
+                      <span class="head-tokens" aria-hidden="true"><img src="assets/method-figures/token-pole.webp" width="16" height="16" alt=""><img src="assets/method-figures/token-base.webp" width="16" height="16" alt=""><i>…</i></span>
+                      <span>Input image tokens</span>
+                    </div>
+                    <span class="head-plus" aria-hidden="true">+</span>
+                    <div class="head-input">
+                      <span class="head-tokens" aria-hidden="true"><i class="noise-token"></i><i class="noise-token"></i><i>…</i></span>
+                      <span>Noisy panorama tokens</span>
+                    </div>
+                  </div>
+                  <div class="head-flow" aria-hidden="true"></div>
+                  <div class="head-layer">
+                    <strong class="head-layer-title">DiT self-attention</strong>
+                    <p>Scale patch positions to the latent grid, then rotate queries and keys.</p>
+                    <div class="head-groups">
+                      <div class="head-group dense-heads">
+                        <span>½ of heads</span>
+                        <strong>Dense-depth RoPE</strong>
+                        <span class="head-coordinate"><img src="assets/method-figures/token-pole.webp" width="16" height="16" alt="Pole patch"><code>(450, 580) px</code></span>
+                      </div>
+                      <div class="head-group median-heads">
+                        <span>½ of heads</span>
+                        <strong>Median-depth RoPE</strong>
+                        <span class="head-coordinate"><img src="assets/method-figures/token-pole.webp" width="16" height="16" alt="Pole patch"><code>(533, 580) px</code></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="head-merge" aria-hidden="true"></div>
+                  <div class="head-output"><span>Learned output projection</span><span aria-hidden="true">→</span><strong>Updated panorama tokens</strong></div>
+                </figure>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <div class="challenge-steps" role="group" aria-label="Fidelity steps" hidden>
+          <button type="button" aria-controls="method-rgb">RGB conditioning</button>
+          <button type="button" aria-controls="method-projected">Projected RoPE</button>
+          <button type="button" aria-controls="method-hierarchical">HPRoPE</button>
+        </div>
+      </article>
+
+      <article id="method-windows" class="method-chapter" aria-label="Scale">
+        <section id="method-spatial" class="challenge-step" aria-labelledby="spatial-title">
+          <div class="step-copy" id="street-method-title">
+            <h4 id="spatial-title">Generate the panorama one window at a time</h4>
+            <p>The 17 street views define a wide canvas. The DiT starts in the center, denoising one window with the input tokens whose dense projections fall inside it.</p>
+            <p>The next window shifts right by three quarters of its width. Tokens from the generated 25% overlap act as memory. Generation then continues outward on both sides.</p>
+          </div>
+          <div class="challenge-media">
+            <div class="window-study" id="spatial-sequence" data-phase="center" role="group" aria-label="Spatial autoregressive generation on the 17-view street panorama">
+              <div class="spatial-process">
+                <div class="spatial-routing">
+                  <div class="spatial-feeds">
+                    <div class="spatial-feed input-feed"><span>Input tokens</span><span class="feed-samples" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                    <div class="spatial-feed noise-feed"><span>Noisy target tokens</span><span class="feed-samples" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                    <div class="spatial-feed memory-feed" id="spatial-memory"><span>Overlap memory</span><span class="feed-samples" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                  </div>
+                  <svg class="spatial-arrows" viewBox="0 0 60 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <path d="M2 15 L56 39 M49 32 L56 39 L47 40"/>
+                    <path d="M2 45 H56 M48 41 L56 45 L48 49"/>
+                    <path class="memory-feed" d="M2 75 L56 51 M47 50 L56 51 L49 58"/>
+                  </svg>
+                </div>
+                <strong class="spatial-dit" aria-label="Diffusion transformer">DiT</strong>
+                <span class="spatial-output-arrow" aria-hidden="true"></span>
+                <figure class="spatial-current">
+                  <figcaption>Current window</figcaption>
+                  <svg id="spatial-current" viewBox="0 0 1008 1008" role="img" aria-label="The center window after denoising">
+                    <image href="assets/method-figures/window-first.webp" width="1008" height="1008"/>
+                    <image class="adjacent-window" href="assets/method-figures/window-next.webp" width="1008" height="1008"/>
+                    <svg id="spatial-close-noise" viewBox="476 0 126 126" width="1008" height="1008" opacity="0"><image href="assets/method-figures/spatial-noise.webp" width="1078" height="126"/></svg>
+                  </svg>
+                </figure>
+              </div>
+              <figure class="spatial-panorama">
+                <figcaption>Target panorama</figcaption>
+                <svg id="spatial-canvas" viewBox="0 0 8621 1009" role="img" aria-label="The center window is generated on a panoramic canvas initialized with noise">
+                  <defs>
+                    <image id="spatial-photo" href="assets/method-figures/spatial-canvas.webp" width="8621" height="1009" preserveAspectRatio="none"/>
+                    <clipPath id="spatial-completed-clip"><rect id="spatial-extent" x="3806" width="1008" height="1009"/></clipPath>
+                    <clipPath id="spatial-tile-clip"><rect id="spatial-tile" x="3806" y="1" width="1008" height="1008"/></clipPath>
+                  </defs>
+                  <image href="assets/method-figures/spatial-noise.webp" width="8621" height="1009" preserveAspectRatio="none"/>
+                  <use href="#spatial-photo" clip-path="url(#spatial-completed-clip)"/>
+                  <use id="spatial-denoised" href="#spatial-photo" clip-path="url(#spatial-tile-clip)"/>
+                  <rect id="spatial-prior-box" x="3806" y="1" width="1008" height="1008"/>
+                  <rect id="spatial-active-box" x="3806" y="1" width="1008" height="1008"/>
+                  <rect id="spatial-overlap-box" x="4562" y="1" width="252" height="1008"/>
+                </svg>
+                <span class="spatial-overlap-label">25% overlap</span>
+              </figure>
+              <div class="spatial-transport" hidden>
+                <button class="projection-play" type="button" id="spatial-play" aria-controls="spatial-current spatial-canvas">Play sequence</button>
+                <div id="spatial-steps" role="group" aria-label="Generation steps">
+                  <button type="button" data-spatial-step="center" aria-current="step">Denoise center</button>
+                  <button type="button" data-spatial-step="overlap">Reuse overlap</button>
+                  <button type="button" data-spatial-step="outward">Expand outward</button>
+                </div>
+              </div>
+              <noscript><a href="assets/method-figures/windows-strip.mp4">Play the center-out panorama sequence</a></noscript>
+            </div>
+          </div>
+        </section>
+
+        <section id="method-relative" class="challenge-step" aria-labelledby="far-end-title">
+          <div class="step-copy">
+            <h4 id="far-end-title">Window-relative RoPE keeps the far end consistent</h4>
+            <p>Training uses 1,024 × 1,024 crops and sampled view IDs. Farther along a panorama, global indices can exceed the training range. Both depth projections subtract the same window origin, and the view IDs shift together so the smallest becomes 1.</p>
+            <fieldset class="result-viewer">
+              <legend>Compare the SUV and garage</legend>
+              <div class="result-picker">
+                <input type="radio" id="result-relative-1" name="result-relative">
+                <label for="result-relative-1">Input view</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 1920 886" role="img" aria-label="Original input photograph with the SUV and garage outlined.">
+                      <image href="assets/method-figures/suv-input-view.webp" width="1920" height="886" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="1082" y="0" width="838" height="729"/>
+                    </svg>
+                  </div>
+                  <a class="detail-zoom" href="assets/method-talk/suv-reference.webp" aria-label="Open the full-size Input view patch"><img class="result-detail" src="assets/method-talk/suv-reference.webp" width="838" height="729" alt="A dark blue SUV parked in front of a pale garage in the input view."></a>
+                </figure>
+                <input type="radio" id="result-relative-2" name="result-relative">
+                <label for="result-relative-2">Global RoPE</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 8621 1009" role="img" aria-label="Global-RoPE panorama with the SUV and garage outlined at the far right.">
+                      <image href="assets/method-figures/spatial-canvas.webp" width="8621" height="1009" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="7633" y="157" width="909" height="791"/>
+                    </svg>
+                  </div>
+                  <a class="detail-zoom" href="assets/method-talk/suv-global.webp" aria-label="Open the full-size Global RoPE patch"><img class="result-detail" src="assets/method-talk/suv-global.webp" width="909" height="791" alt="Global RoPE shifts the color and distorts the SUV and garage wall."></a>
+                </figure>
+                <input type="radio" id="result-relative-3" name="result-relative" checked>
+                <label for="result-relative-3">Window-relative RoPE</label>
+                <figure class="scene-result">
+                  <div class="scene-locator">
+                    <svg class="scene-image" viewBox="0 0 8621 1009" role="img" aria-label="Window-relative RoPE panorama with the same region outlined at the far right.">
+                      <image href="assets/method-figures/street-17-anystitch.webp" width="8621" height="1009" preserveAspectRatio="none"/>
+                      <rect class="crop-box" x="7633" y="157" width="909" height="791"/>
+                    </svg>
+                  </div>
+                  <a class="detail-zoom" href="assets/method-talk/suv-relative.webp" aria-label="Open the full-size Window-relative RoPE patch"><img class="result-detail" src="assets/method-talk/suv-relative.webp" width="909" height="791" alt="The window-relative result preserves the dark blue SUV and the garage outline."></a>
+                </figure>
+              </div>
+            </fieldset>
+          </div>
+          <div class="challenge-media relative-media">
+            <div class="relative-study">
+              <figure class="relative-context">
+                <figcaption>Far-right generation window</figcaption>
+                <svg viewBox="0 0 8621 1009" role="img" aria-label="The last generation window outlined at the right edge of the street panorama.">
+                  <image href="assets/method-figures/spatial-canvas.webp" width="8621" height="1009" preserveAspectRatio="none"/>
+                  <rect x="7613" y="1" width="1008" height="1008"/>
+                </svg>
+              </figure>
+              <div class="rope-ranges" role="group" aria-label="The same horizontal token offset in two equally sized windows.">
+                <div class="rope-range">
+                  <strong>Training crop</strong><span>Local token columns</span>
+                  <div class="index-ruler" aria-hidden="true"><i></i><b>56</b></div>
+                  <div class="ruler-ends" role="img" aria-label="Horizontal token index 0 to 63, example token at 56"><span>0</span><span>63</span></div>
+                </div>
+                <div class="rope-range far-range">
+                  <strong>Far-right window</strong><span>Global token columns</span>
+                  <div class="index-ruler" aria-hidden="true"><i></i><b>568</b></div>
+                  <div class="ruler-ends" role="img" aria-label="Horizontal token index 512 to 575, example token at 568"><span>512</span><span>575</span></div>
+                </div>
+              </div>
+              <table class="rope-shifts">
+                <caption>From global to window-local coordinates</caption>
+                <thead><tr><th scope="col">Encoding</th><th scope="col">Global</th><th scope="col">Shift</th><th scope="col">Window-local</th></tr></thead>
+                <tbody>
+                  <tr class="dense-encoding"><th scope="row">Dense RoPE</th><td>(568, 96)</td><td class="shared-shift" rowspan="2">− (512, 64)</td><td>(56, 32)</td></tr>
+                  <tr class="median-encoding"><th scope="row">Median RoPE</th><td>(572, 98)</td><td>(60, 34)</td></tr>
+                  <tr><th scope="row">View IDs</th><td>[15, 16, 17]</td><td>− 15 + 1</td><td>[1, 2, 3]</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <div class="challenge-steps" role="group" aria-label="Scale steps" hidden>
+          <button type="button" aria-controls="method-spatial">Spatial autoregressive generation</button>
+          <button type="button" aria-controls="method-relative">Window-relative RoPE</button>
+        </div>
+      </article>
+
+      <div class="method-notes">
+        <details class="pipeline training-example">
+          <summary>AnyStitchSyn training data</summary>
+          <p>Each pair has two inputs and three target panoramas rendered at the average camera pose. We built 2,192 training pairs from 950 InteriorGS scenes.</p>
+          <div class="training-photos">
+            <div class="training-inputs">
+              <figure><img src="assets/method-figures/train-input-1.webp" width="480" height="360" loading="lazy" alt="First training input of a dining room."><figcaption>Input 1</figcaption></figure>
+              <figure><img src="assets/method-figures/train-input-2.webp" width="480" height="360" loading="lazy" alt="Second training input from a different position in the dining room."><figcaption>Input 2</figcaption></figure>
+            </div>
+            <div class="training-targets">
+              <figure><img src="assets/method-figures/train-equirectangular.webp" width="650" height="378" loading="lazy" alt="Equirectangular rendering of the dining room."><figcaption>Equirectangular</figcaption></figure>
+              <figure><img src="assets/method-figures/train-cylindrical.webp" width="650" height="418" loading="lazy" alt="Cylindrical rendering of the same scene."><figcaption>Cylindrical</figcaption></figure>
+              <figure><img src="assets/method-figures/train-rectilinear.webp" width="650" height="297" loading="lazy" alt="Rectilinear rendering of the same scene."><figcaption>Rectilinear</figcaption></figure>
+            </div>
+          </div>
+        </details>
+        <details class="pipeline">
+          <summary>View the full method diagram</summary>
+          <a href="assets/research/pipeline.webp" aria-label="Open the full-resolution method diagram"><img loading="lazy" src="assets/research/pipeline.webp" width="3200" height="618" alt="Method pipeline from input images and camera geometry through HPRoPE and spatial autoregressive panorama generation."></a>
+        </details>
       </div>
     </section>
 
-    <!-- Temporarily hidden while the motivation copy is being revised.
-    <section class="statement container">
-      <p class="section-kicker">THE PROBLEM</p>
-      <div class="statement-grid"><h2>Large parallax is<br /><span>a 3D problem.</span></h2><p>Traditional stitching first warps images with homographies or optical flow, then blends them into a panorama. These 2D transformations work under limited parallax, but camera translation exposes different foreground and background geometry—causing misalignment, seams, and ghosting. AnyStitch instead formulates stitching as reference-based image generation, grounded by estimated depth and camera poses.</p></div>
-      <div class="metric-row"><div class="metric"><strong>2–22</strong><span>variable input views</span></div><div class="metric"><strong>3D</strong><span>depth &amp; camera grounding</span></div><div class="metric"><strong>4</strong><span>projection families</span></div><div class="metric accent"><strong>DiT</strong><span>generative stitching</span></div></div>
-    </section> -->
-
-    <section class="marquee"><div class="marquee-track"><div class="marquee-group">GENERATIVE STITCHING <span>✳</span> LARGE PARALLAX <span>✳</span> FLEXIBLE PROJECTIONS <span>✳</span> </div><div class="marquee-group">GENERATIVE STITCHING <span>✳</span> LARGE PARALLAX <span>✳</span> FLEXIBLE PROJECTIONS <span>✳</span> </div><div class="marquee-group" aria-hidden="true">GENERATIVE STITCHING <span>✳</span> LARGE PARALLAX <span>✳</span> FLEXIBLE PROJECTIONS <span>✳</span> </div><div class="marquee-group" aria-hidden="true">GENERATIVE STITCHING <span>✳</span> LARGE PARALLAX <span>✳</span> FLEXIBLE PROJECTIONS <span>✳</span> </div></div></section>
-
-    <section class="method container" id="method">
-      <div class="section-head"><div><p class="section-kicker">THE CORE IDEA</p><h2>Geometry in.<br /><span>Generative coherence out.</span></h2></div></div>
-      <div class="pipeline-card"><img src="assets/pipeline.png" alt="AnyStitch pipeline showing 3D feed-forward model, HPRoPE and autoregressive DiT" /></div>
-      <div class="method-grid"><article class="method-card"><div class="num">01</div><h3>HPRoPE</h3><p>Hierarchical Projected Rotary Positional Encoding unifies input tokens and the target canvas in 3D. Dense-depth heads capture detail; median-depth heads stay robust to noisy geometry.</p></article><article class="method-card"><div class="num">02</div><h3>Spatial autoregression</h3><p>The panorama is generated patch by patch. Overlapped regions are carried forward as memory tokens, and relative RoPE keeps positions consistent across windows—supporting effectively unbounded generation.</p></article></div>
+    <section id="method-comparison" class="shell method-comparison section-line" aria-labelledby="comparison-title">
+      <div class="section-intro">
+        <h2 id="comparison-title" class="section-title">Method comparison</h2>
+        <p>Compare panoramas stitched from the same photographs. Choose a scene, then open either result to inspect it at full size.</p>
+      </div>
+      <fieldset class="comparison-browser">
+        <legend class="comparison-sr">Comparison scene</legend>
+        <input type="radio" name="comparison-scene" id="compare-scene-glass" value="glass" checked>
+        <label id="label-glass" for="compare-scene-glass" data-comparison-scene="glass"><strong>Glass façade</strong><span>PTIS · 2 views</span></label>
+        <article class="comparison-case" data-case="glass" aria-labelledby="label-glass">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/glass/input-1.webp"><img src="assets/comparisons/glass/input-1.webp" width="960" height="636" loading="lazy" alt="Glass façade, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/glass/input-2.webp"><img src="assets/comparisons/glass/input-2.webp" width="960" height="636" loading="lazy" alt="Glass façade, input photograph 2"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <div class="comparison-output">
+              <fieldset class="baseline-options">
+                <legend class="comparison-sr">Comparison method for Glass façade</legend>
+                <input type="radio" name="compare-glass-method" id="compare-glass-gpis" value="gpis" checked>
+                <label for="compare-glass-gpis">GPIS</label>
+                <a class="comparison-image" href="assets/comparisons/glass/gpis.webp"><img src="assets/comparisons/glass/gpis.webp" width="1424" height="1099" loading="lazy" alt="Glass façade stitched by GPIS, full panorama"></a>
+                <input type="radio" name="compare-glass-method" id="compare-glass-udis-plus-plus" value="udis-plus-plus">
+                <label for="compare-glass-udis-plus-plus">UDIS++</label>
+                <a class="comparison-image" href="assets/comparisons/glass/udis-plus-plus.webp"><img src="assets/comparisons/glass/udis-plus-plus.webp" width="1417" height="786" loading="lazy" alt="Glass façade stitched by UDIS++, full panorama"></a>
+                <input type="radio" name="compare-glass-method" id="compare-glass-ropstitch" value="ropstitch">
+                <label for="compare-glass-ropstitch">RopStitch</label>
+                <a class="comparison-image" href="assets/comparisons/glass/ropstitch.webp"><img src="assets/comparisons/glass/ropstitch.webp" width="1459" height="746" loading="lazy" alt="Glass façade stitched by RopStitch, full panorama"></a>
+              </fieldset>
+            </div>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/glass/anystitch.webp"><img src="assets/comparisons/glass/anystitch.webp" width="1584" height="848" loading="lazy" alt="Glass façade stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Trace the glass roofline and count the red chimneys behind it.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=8">Paper, Fig. 9</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-stop" value="stop">
+        <label id="label-stop" for="compare-scene-stop" data-comparison-scene="stop"><strong>Snowy junction</strong><span>RISMR · 2 views</span></label>
+        <article class="comparison-case" data-case="stop" aria-labelledby="label-stop">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/stop/input-1.webp"><img src="assets/comparisons/stop/input-1.webp" width="600" height="400" loading="lazy" alt="Snowy junction, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/stop/input-2.webp"><img src="assets/comparisons/stop/input-2.webp" width="600" height="400" loading="lazy" alt="Snowy junction, input photograph 2"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <div class="comparison-output">
+              <fieldset class="baseline-options">
+                <legend class="comparison-sr">Comparison method for Snowy junction</legend>
+                <input type="radio" name="compare-stop-method" id="compare-stop-lpc" value="lpc" checked>
+                <label for="compare-stop-lpc">LPC</label>
+                <a class="comparison-image" href="assets/comparisons/stop/lpc.webp"><img src="assets/comparisons/stop/lpc.webp" width="807" height="493" loading="lazy" alt="Snowy junction stitched by LPC, full panorama"></a>
+                <input type="radio" name="compare-stop-method" id="compare-stop-udis-plus-plus" value="udis-plus-plus">
+                <label for="compare-stop-udis-plus-plus">UDIS++</label>
+                <a class="comparison-image" href="assets/comparisons/stop/udis-plus-plus.webp"><img src="assets/comparisons/stop/udis-plus-plus.webp" width="727" height="450" loading="lazy" alt="Snowy junction stitched by UDIS++, full panorama"></a>
+                <input type="radio" name="compare-stop-method" id="compare-stop-srstitcher" value="srstitcher">
+                <label for="compare-stop-srstitcher">SRStitcher</label>
+                <a class="comparison-image" href="assets/comparisons/stop/srstitcher.webp"><img src="assets/comparisons/stop/srstitcher.webp" width="727" height="450" loading="lazy" alt="Snowy junction stitched by SRStitcher, full panorama"></a>
+              </fieldset>
+            </div>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/stop/anystitch.webp"><img src="assets/comparisons/stop/anystitch.webp" width="800" height="496" loading="lazy" alt="Snowy junction stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Look at the foreground stop sign and its pole where the two photos overlap.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=16">Supplement, Fig. 21</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-ski" value="ski">
+        <label id="label-ski" for="compare-scene-ski" data-comparison-scene="ski"><strong>Skiers</strong><span>RISMR · 2 views</span></label>
+        <article class="comparison-case" data-case="ski" aria-labelledby="label-ski">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/ski/input-1.webp"><img src="assets/comparisons/ski/input-1.webp" width="800" height="600" loading="lazy" alt="Skiers, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/ski/input-2.webp"><img src="assets/comparisons/ski/input-2.webp" width="800" height="600" loading="lazy" alt="Skiers, input photograph 2"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <div class="comparison-output">
+              <fieldset class="baseline-options">
+                <legend class="comparison-sr">Comparison method for Skiers</legend>
+                <input type="radio" name="compare-ski-method" id="compare-ski-udis-plus-plus" value="udis-plus-plus" checked>
+                <label for="compare-ski-udis-plus-plus">UDIS++</label>
+                <a class="comparison-image" href="assets/comparisons/ski/udis-plus-plus.webp"><img src="assets/comparisons/ski/udis-plus-plus.webp" width="1030" height="789" loading="lazy" alt="Skiers stitched by UDIS++, full panorama"></a>
+                <input type="radio" name="compare-ski-method" id="compare-ski-ropstitch" value="ropstitch">
+                <label for="compare-ski-ropstitch">RopStitch</label>
+                <a class="comparison-image" href="assets/comparisons/ski/ropstitch.webp"><img src="assets/comparisons/ski/ropstitch.webp" width="1600" height="777" loading="lazy" alt="Skiers stitched by RopStitch, full panorama"></a>
+                <input type="radio" name="compare-ski-method" id="compare-ski-srstitcher" value="srstitcher">
+                <label for="compare-ski-srstitcher">SRStitcher</label>
+                <a class="comparison-image" href="assets/comparisons/ski/srstitcher.webp"><img src="assets/comparisons/ski/srstitcher.webp" width="1030" height="789" loading="lazy" alt="Skiers stitched by SRStitcher, full panorama"></a>
+              </fieldset>
+            </div>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/ski/anystitch.webp"><img src="assets/comparisons/ski/anystitch.webp" width="1136" height="752" loading="lazy" alt="Skiers stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Follow the two skiers at the railing from the first photograph into each panorama.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=8">Paper, Fig. 8</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-pavilion" value="pavilion">
+        <label id="label-pavilion" for="compare-scene-pavilion" data-comparison-scene="pavilion"><strong>Garden pavilion</strong><span>PTIS · 2 views</span></label>
+        <article class="comparison-case" data-case="pavilion" aria-labelledby="label-pavilion">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/pavilion/input-1.webp"><img src="assets/comparisons/pavilion/input-1.webp" width="960" height="636" loading="lazy" alt="Garden pavilion, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/pavilion/input-2.webp"><img src="assets/comparisons/pavilion/input-2.webp" width="960" height="636" loading="lazy" alt="Garden pavilion, input photograph 2"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <div class="comparison-output">
+              <fieldset class="baseline-options">
+                <legend class="comparison-sr">Comparison method for Garden pavilion</legend>
+                <input type="radio" name="compare-pavilion-method" id="compare-pavilion-udis-plus-plus" value="udis-plus-plus" checked>
+                <label for="compare-pavilion-udis-plus-plus">UDIS++</label>
+                <a class="comparison-image" href="assets/comparisons/pavilion/udis-plus-plus.webp"><img src="assets/comparisons/pavilion/udis-plus-plus.webp" width="1419" height="758" loading="lazy" alt="Garden pavilion stitched by UDIS++, full panorama"></a>
+                <input type="radio" name="compare-pavilion-method" id="compare-pavilion-lpc" value="lpc">
+                <label for="compare-pavilion-lpc">LPC</label>
+                <a class="comparison-image" href="assets/comparisons/pavilion/lpc.webp"><img src="assets/comparisons/pavilion/lpc.webp" width="1448" height="804" loading="lazy" alt="Garden pavilion stitched by LPC, full panorama"></a>
+                <input type="radio" name="compare-pavilion-method" id="compare-pavilion-srstitcher" value="srstitcher">
+                <label for="compare-pavilion-srstitcher">SRStitcher</label>
+                <a class="comparison-image" href="assets/comparisons/pavilion/srstitcher.webp"><img src="assets/comparisons/pavilion/srstitcher.webp" width="1419" height="758" loading="lazy" alt="Garden pavilion stitched by SRStitcher, full panorama"></a>
+              </fieldset>
+            </div>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/pavilion/anystitch.webp"><img src="assets/comparisons/pavilion/anystitch.webp" width="1472" height="800" loading="lazy" alt="Garden pavilion stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Trace the columns beneath the pavilion roof and compare their tilt with the tower behind them.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=8">Paper, Fig. 9</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-cones" value="cones">
+        <label id="label-cones" for="compare-scene-cones" data-comparison-scene="cones"><strong>Traffic cones</strong><span>RISMR · 2 views</span></label>
+        <article class="comparison-case" data-case="cones" aria-labelledby="label-cones">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/cones/input-1.webp"><img src="assets/comparisons/cones/input-1.webp" width="600" height="400" loading="lazy" alt="Traffic cones, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/cones/input-2.webp"><img src="assets/comparisons/cones/input-2.webp" width="600" height="400" loading="lazy" alt="Traffic cones, input photograph 2"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <div class="comparison-output">
+              <fieldset class="baseline-options">
+                <legend class="comparison-sr">Comparison method for Traffic cones</legend>
+                <input type="radio" name="compare-cones-method" id="compare-cones-ropstitch" value="ropstitch" checked>
+                <label for="compare-cones-ropstitch">RopStitch</label>
+                <a class="comparison-image" href="assets/comparisons/cones/ropstitch.webp"><img src="assets/comparisons/cones/ropstitch.webp" width="768" height="490" loading="lazy" alt="Traffic cones stitched by RopStitch, full panorama"></a>
+                <input type="radio" name="compare-cones-method" id="compare-cones-lpc" value="lpc">
+                <label for="compare-cones-lpc">LPC</label>
+                <a class="comparison-image" href="assets/comparisons/cones/lpc.webp"><img src="assets/comparisons/cones/lpc.webp" width="807" height="527" loading="lazy" alt="Traffic cones stitched by LPC, full panorama"></a>
+                <input type="radio" name="compare-cones-method" id="compare-cones-srstitcher" value="srstitcher">
+                <label for="compare-cones-srstitcher">SRStitcher</label>
+                <a class="comparison-image" href="assets/comparisons/cones/srstitcher.webp"><img src="assets/comparisons/cones/srstitcher.webp" width="827" height="422" loading="lazy" alt="Traffic cones stitched by SRStitcher, full panorama"></a>
+              </fieldset>
+            </div>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/cones/anystitch.webp"><img src="assets/comparisons/cones/anystitch.webp" width="784" height="416" loading="lazy" alt="Traffic cones stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Count the cones in the road and look for doubled edges around their bases.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=8">Paper, Fig. 8</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-tabletop" value="tabletop">
+        <label id="label-tabletop" for="compare-scene-tabletop" data-comparison-scene="tabletop"><strong>Tissue box</strong><span>RISMR · 2 views</span></label>
+        <article class="comparison-case" data-case="tabletop" aria-labelledby="label-tabletop">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/tabletop/input-1.webp"><img src="assets/comparisons/tabletop/input-1.webp" width="600" height="400" loading="lazy" alt="Tissue box, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/tabletop/input-2.webp"><img src="assets/comparisons/tabletop/input-2.webp" width="600" height="400" loading="lazy" alt="Tissue box, input photograph 2"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <div class="comparison-output">
+              <fieldset class="baseline-options">
+                <legend class="comparison-sr">Comparison method for Tissue box</legend>
+                <input type="radio" name="compare-tabletop-method" id="compare-tabletop-srstitcher" value="srstitcher" checked>
+                <label for="compare-tabletop-srstitcher">SRStitcher</label>
+                <a class="comparison-image" href="assets/comparisons/tabletop/srstitcher.webp"><img src="assets/comparisons/tabletop/srstitcher.webp" width="778" height="411" loading="lazy" alt="Tissue box stitched by SRStitcher, full panorama"></a>
+                <input type="radio" name="compare-tabletop-method" id="compare-tabletop-udis-plus-plus" value="udis-plus-plus">
+                <label for="compare-tabletop-udis-plus-plus">UDIS++</label>
+                <a class="comparison-image" href="assets/comparisons/tabletop/udis-plus-plus.webp"><img src="assets/comparisons/tabletop/udis-plus-plus.webp" width="778" height="411" loading="lazy" alt="Tissue box stitched by UDIS++, full panorama"></a>
+                <input type="radio" name="compare-tabletop-method" id="compare-tabletop-lpc" value="lpc">
+                <label for="compare-tabletop-lpc">LPC</label>
+                <a class="comparison-image" href="assets/comparisons/tabletop/lpc.webp"><img src="assets/comparisons/tabletop/lpc.webp" width="825" height="417" loading="lazy" alt="Tissue box stitched by LPC, full panorama"></a>
+              </fieldset>
+            </div>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/tabletop/anystitch.webp"><img src="assets/comparisons/tabletop/anystitch.webp" width="976" height="512" loading="lazy" alt="Tissue box stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Follow the tabletop from the yellow note to the patterned tissue box and look for a seam.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=16">Supplement, Fig. 21</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-office" value="office">
+        <label id="label-office" for="compare-scene-office" data-comparison-scene="office"><strong>Office windows</strong><span>5 views</span></label>
+        <article class="comparison-case" data-case="office" aria-labelledby="label-office">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/office/input-1.webp"><img src="assets/comparisons/office/input-1.webp" width="720" height="960" loading="lazy" alt="Office windows, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/office/input-2.webp"><img src="assets/comparisons/office/input-2.webp" width="720" height="960" loading="lazy" alt="Office windows, input photograph 2"></a>
+              <a class="comparison-input" href="assets/comparisons/office/input-3.webp"><img src="assets/comparisons/office/input-3.webp" width="720" height="960" loading="lazy" alt="Office windows, input photograph 3"></a>
+              <a class="comparison-input" href="assets/comparisons/office/input-4.webp"><img src="assets/comparisons/office/input-4.webp" width="720" height="960" loading="lazy" alt="Office windows, input photograph 4"></a>
+              <a class="comparison-input" href="assets/comparisons/office/input-5.webp"><img src="assets/comparisons/office/input-5.webp" width="720" height="960" loading="lazy" alt="Office windows, input photograph 5"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">GES-GSP</figcaption>
+              <a class="comparison-image" href="assets/comparisons/office/ges-gsp.webp"><img src="assets/comparisons/office/ges-gsp.webp" width="568" height="573" loading="lazy" alt="Office windows stitched by GES-GSP, full panorama"></a>
+            </figure>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/office/anystitch.webp"><img src="assets/comparisons/office/anystitch.webp" width="1600" height="982" loading="lazy" alt="Office windows stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Follow the edge of the roller blind down to the vertical window frame.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=9">Paper, Fig. 10</a>
+          </div>
+        </article>
+        <input type="radio" name="comparison-scene" id="compare-scene-pedestrian" value="pedestrian">
+        <label id="label-pedestrian" for="compare-scene-pedestrian" data-comparison-scene="pedestrian"><strong>Moving pedestrian</strong><span>7 views</span></label>
+        <article class="comparison-case" data-case="pedestrian" aria-labelledby="label-pedestrian">
+          <figure class="comparison-inputs">
+            <figcaption>Input photographs</figcaption>
+            <div class="comparison-strip">
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-1.webp"><img src="assets/comparisons/pedestrian/input-1.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 1"></a>
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-2.webp"><img src="assets/comparisons/pedestrian/input-2.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 2"></a>
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-3.webp"><img src="assets/comparisons/pedestrian/input-3.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 3"></a>
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-4.webp"><img src="assets/comparisons/pedestrian/input-4.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 4"></a>
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-5.webp"><img src="assets/comparisons/pedestrian/input-5.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 5"></a>
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-6.webp"><img src="assets/comparisons/pedestrian/input-6.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 6"></a>
+              <a class="comparison-input" href="assets/comparisons/pedestrian/input-7.webp"><img src="assets/comparisons/pedestrian/input-7.webp" width="960" height="443" loading="lazy" alt="Moving pedestrian, input photograph 7"></a>
+            </div>
+          </figure>
+          <div class="comparison-pair">
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">GES-GSP</figcaption>
+              <a class="comparison-image" href="assets/comparisons/pedestrian/ges-gsp.webp"><img src="assets/comparisons/pedestrian/ges-gsp.webp" width="2532" height="616" loading="lazy" alt="Moving pedestrian stitched by GES-GSP, full panorama"></a>
+            </figure>
+            <figure class="comparison-output">
+              <figcaption class="comparison-method-name">AnyStitch</figcaption>
+              <a class="comparison-image" href="assets/comparisons/pedestrian/anystitch.webp"><img src="assets/comparisons/pedestrian/anystitch.webp" width="5242" height="697" loading="lazy" alt="Moving pedestrian stitched by AnyStitch, full panorama"></a>
+            </figure>
+          </div>
+          <div class="comparison-note">
+            <p>Track the pedestrian past the parked cars, then compare the outlines of the cars.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=9">Paper, Fig. 10</a>
+          </div>
+        </article>
+      </fieldset>
+      <details id="comparison-scores" class="comparison-scores" hidden>
+        <summary>Two-view benchmark scores</summary>
+        <div class="comparison-score-body">
+          <div>
+            <h3>Stitching Image Quality Score</h3>
+            <p>A multimodal model grades seams, brightness transitions, distortion, clarity and abnormal content. Higher scores indicate better stitching quality across the dataset.</p>
+            <a class="quiet-link" href="assets/research/anystitch-paper.pdf#page=7">Paper, Table 2</a>
+          </div>
+          <div>
+            <table>
+              <caption class="comparison-sr">Stitching Image Quality Score on the PTIS and RISMR two-view benchmarks</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">PTIS</th><th scope="col">RISMR</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">SPW</th><td>7.26</td><td>7.11</td></tr>
+              <tr><th scope="row">LPC</th><td>7.49</td><td>7.64</td></tr>
+              <tr><th scope="row">UDIS++</th><td>7.63</td><td>6.69</td></tr>
+              <tr><th scope="row">SRStitcher</th><td>8.00</td><td>7.88</td></tr>
+              <tr><th scope="row">PIS3R/LiftProj-style<sup>†</sup></th><td>7.91</td><td>8.36</td></tr>
+              <tr><th scope="row">GPIS</th><td>6.06</td><td><span aria-hidden="true">—</span><span class="comparison-sr">Not reported</span></td></tr>
+              <tr><th scope="row">RopStitch</th><td>5.57</td><td>4.57</td></tr>
+              <tr><th scope="row">AnyStitch</th><td>9.40</td><td>9.71</td></tr>
+              </tbody>
+            </table>
+            <p class="comparison-footnote">† Our reproduction of a PIS3R/LiftProj-style pipeline. A dash marks an unreported score.</p>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <!-- Temporarily hidden while the media layout is being revised.
-    <section class="demo container" id="demo"><div class="demo-head"><div><p class="section-kicker">WATCH THE MODEL THINK</p><h2>From fragments<br /><span>to a world.</span></h2></div><a class="pill ghost" href="assets/any-stitch-demo.mp4" target="_blank">Open full video ↗</a></div><div class="video-frame"><video autoplay muted loop playsinline poster="assets/hero-panorama.png"><source src="assets/any-stitch-demo.mp4" type="video/mp4" /></video><div class="video-overlay"><span class="play-ring">▶</span><span>SUPPLEMENTARY VIDEO · 01:42</span></div></div></section> -->
+    <section id="applications" class="application-band" aria-labelledby="applications-title">
+      <div id="results" class="shell">
+        <h2 id="applications-title" class="section-title">Applications</h2>
+        <fieldset class="application-picker">
+          <legend>Choose an application</legend>
+          <input type="radio" name="application" value="large-scene" id="app-large-scene" aria-controls="panel-large-scene" checked>
+          <label for="app-large-scene" id="label-app-large-scene">Large-scale stitching</label>
+          <article class="application-panel" id="panel-large-scene" aria-labelledby="label-app-large-scene">
+            <fieldset class="panorama-picker">
+              <legend>Choose a panorama</legend>
+              <input type="radio" name="panorama-scene" id="scene-street" value="street" aria-controls="gallery-street" checked>
+              <label id="scene-label-street" for="scene-street">Residential street <span>22 views</span></label>
+              <div class="panorama-scene" id="gallery-street" role="region" aria-labelledby="scene-label-street">
+                <div class="application-caption">
+                  <p>Twenty-two views taken along a residential street form a panorama in parallel projection. Drag the detail view or select a point on the map to follow the façades.</p>
+                </div>
+                <figure class="panorama-gallery">
+                  <figcaption class="gallery-label">Input sequence <span>8 of 22 frames shown</span></figcaption>
+                  <img class="frame-strip" src="assets/gallery/street-inputs.webp" width="2012" height="114" loading="lazy" alt="Eight sample input frames from the 22-view street sequence.">
+                  <div class="gallery-label">Full panorama</div>
+                  <div id="street-map" class="panorama-map">
+                    <img draggable="false" src="assets/gallery/street-panorama.webp" width="8897" height="894" loading="lazy" alt="Full parallel-projection panorama of the residential street.">
+                    <span class="panorama-window" id="street-window" aria-hidden="true"></span>
+                  </div>
+                  <div class="gallery-label">Detail view <a href="assets/gallery/street-panorama.webp">Open full resolution</a></div>
+                  <div class="pan-control">
+                    <label for="street-range">Pan across the street</label>
+                    <input id="street-range" type="range" min="0" max="100" step="1" value="0" aria-controls="street-viewport">
+                    <output id="street-position" for="street-range">0%</output>
+                  </div>
+                  <div id="street-viewport" class="panorama-viewport" tabindex="0" role="region" aria-label="Street panorama detail. Use left and right arrow keys to pan.">
+                    <img src="assets/gallery/street-panorama.webp" width="8897" height="894" loading="lazy" draggable="false" alt="Full-resolution detail of the same street panorama.">
+                  </div>
+                </figure>
+              </div>
+              <input type="radio" name="panorama-scene" id="scene-shenzhen" value="shenzhen" aria-controls="gallery-shenzhen">
+              <label id="scene-label-shenzhen" for="scene-shenzhen">Shenzhen <span>23 views</span></label>
+              <div class="panorama-scene" id="gallery-shenzhen" role="region" aria-labelledby="scene-label-shenzhen">
+                <div class="application-caption">
+                  <p>23 aerial views form a 104.47-megapixel panorama of Shenzhen at dusk. Drag the detail view or select a point on the map to explore the skyline.</p>
+                </div>
+                <figure class="panorama-gallery">
+                  <figcaption class="gallery-label">Input sequence <span>23 photographs in capture order</span></figcaption>
+                  <ol class="shenzhen-input-sequence" aria-label="Shenzhen input photographs">
+                    <li><img src="assets/gallery/shenzhen/inputs/0418.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 1 of 23, frame 0418."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0419.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 2 of 23, frame 0419."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0425.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 3 of 23, frame 0425."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0433.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 4 of 23, frame 0433."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0435.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 5 of 23, frame 0435."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0441.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 6 of 23, frame 0441."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0445.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 7 of 23, frame 0445."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0449.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 8 of 23, frame 0449."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0452.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 9 of 23, frame 0452."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0457.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 10 of 23, frame 0457."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0462.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 11 of 23, frame 0462."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0466.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 12 of 23, frame 0466."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0471.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 13 of 23, frame 0471."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0473.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 14 of 23, frame 0473."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0476.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 15 of 23, frame 0476."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0481.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 16 of 23, frame 0481."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0484.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 17 of 23, frame 0484."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0488.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 18 of 23, frame 0488."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0489.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 19 of 23, frame 0489."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0495.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 20 of 23, frame 0495."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0497.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 21 of 23, frame 0497."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0503.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 22 of 23, frame 0503."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0504.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 23 of 23, frame 0504."></li>
+                  </ol>
+                  <div class="gallery-label">Full panorama</div>
+                  <div id="shenzhen-map" class="panorama-map">
+                    <img draggable="false" src="assets/gallery/shenzhen/shenzhen-overview.webp" width="1920" height="300" loading="lazy" alt="Complete Shenzhen waterfront panorama, including the stadium, towers and distant hills.">
+                    <span class="panorama-window" id="shenzhen-window" aria-hidden="true"></span>
+                  </div>
+                  <div class="gallery-label">Detail view <a href="assets/gallery/shenzhen/shenzhen-full.jpg">Open full resolution</a></div>
+                  <div class="pan-control">
+                    <label for="shenzhen-range">Pan across Shenzhen</label>
+                    <input id="shenzhen-range" type="range" min="0" max="100" step="1" value="0" aria-controls="shenzhen-viewport">
+                    <output id="shenzhen-position" for="shenzhen-range">0%</output>
+                  </div>
+                  <div id="shenzhen-viewport" class="panorama-viewport" tabindex="0" role="region" aria-label="Shenzhen panorama detail. Use left and right arrow keys to pan.">
+                    <img src="assets/gallery/shenzhen/shenzhen-detail.webp" width="8192" height="1281" loading="lazy" draggable="false" alt="Detailed view of the waterfront towers and streets of Shenzhen at dusk.">
+                  </div>
+                </figure>
+              </div>
+            </fieldset>
+          </article>
+          <input type="radio" name="application" value="cross-time" id="app-cross-time" aria-controls="panel-cross-time">
+          <label for="app-cross-time" id="label-app-cross-time">Cross-time stitching</label>
+          <article class="application-panel" id="panel-cross-time" aria-labelledby="label-app-cross-time">
+            <div class="application-caption">
+              <p>Follow the highway from the daylight skyline on the left to the illuminated roads on the right. The two photographs were taken at different times.</p>
+              <a href="assets/research/anystitch-paper.pdf#page=12">Paper, Fig. 15</a>
+            </div>
+            <div class="application-media">
+              <div class="application-inputs">
+                <figure>
+                  <figcaption class="gallery-label">Daylight input</figcaption>
+                  <a class="application-image" href="assets/applications/cross-daylight.webp" aria-label="Open daylight input at full resolution">
+                    <img src="assets/applications/cross-daylight.webp" width="1600" height="1200" loading="lazy" alt="City towers and a highway interchange in daylight.">
+                  </a>
+                </figure>
+                <figure>
+                  <figcaption class="gallery-label">Dusk input</figcaption>
+                  <a class="application-image" href="assets/applications/cross-dusk.webp" aria-label="Open dusk input at full resolution">
+                    <img src="assets/applications/cross-dusk.webp" width="1600" height="1200" loading="lazy" alt="The highway lit by streetlights at dusk.">
+                  </a>
+                </figure>
+              </div>
+              <figure>
+                <figcaption class="gallery-label">Stitched panorama</figcaption>
+                <a class="application-image" href="assets/applications/cross-result.webp" aria-label="Open stitched panorama at full resolution">
+                  <img src="assets/applications/cross-result.webp" width="2528" height="1856" loading="lazy" alt="The daylight skyline and illuminated highway joined in a single panorama.">
+                </a>
+              </figure>
+            </div>
+          </article>
+          <input type="radio" name="application" value="hdr" id="app-hdr" aria-controls="panel-hdr">
+          <label for="app-hdr" id="label-app-hdr">HDR fusion</label>
+          <article class="application-panel" id="panel-hdr" aria-labelledby="label-app-hdr">
+            <div class="application-caption">
+              <p>The darker exposure captures the sunset. The brighter exposure reveals the people and paving. AnyStitch aligns and fuses the two views of the plaza.</p>
+              <a href="assets/research/anystitch-paper.pdf#page=12">Paper, Fig. 15</a>
+            </div>
+            <div class="application-media">
+              <div class="application-inputs">
+                <figure>
+                  <figcaption class="gallery-label">Darker exposure</figcaption>
+                  <a class="application-image" href="assets/applications/hdr-dark.webp" aria-label="Open darker exposure at full resolution">
+                    <img src="assets/applications/hdr-dark.webp" width="1500" height="1000" loading="lazy" alt="The sun above the trees with most of the plaza in shadow.">
+                  </a>
+                </figure>
+                <figure>
+                  <figcaption class="gallery-label">Brighter exposure</figcaption>
+                  <a class="application-image" href="assets/applications/hdr-bright.webp" aria-label="Open brighter exposure at full resolution">
+                    <img src="assets/applications/hdr-bright.webp" width="1500" height="1000" loading="lazy" alt="People and patterned paving in the plaza beneath a bright sky.">
+                  </a>
+                </figure>
+              </div>
+              <figure>
+                <figcaption class="gallery-label">Fused result</figcaption>
+                <a class="application-image" href="assets/applications/hdr-result.webp" aria-label="Open fused result at full resolution">
+                  <img src="assets/applications/hdr-result.webp" width="1040" height="720" loading="lazy" alt="Fused image showing the pale sunset, trees, people and foreground paving.">
+                </a>
+              </figure>
+            </div>
+          </article>
+          <input type="radio" name="application" value="outpainting" id="app-outpainting" aria-controls="panel-outpainting">
+          <label for="app-outpainting" id="label-app-outpainting">Image outpainting</label>
+          <article class="application-panel" id="panel-outpainting" aria-labelledby="label-app-outpainting">
+            <div class="application-caption">
+              <p>From one photograph, AnyStitch extends the wooded shoreline and its reflection on both sides. The outline marks the original field of view.</p>
+              <a href="assets/research/anystitch-paper.pdf#page=12">Paper, Fig. 15</a>
+            </div>
+            <div class="application-media">
+              <div class="application-inputs">
+                <figure>
+                  <figcaption class="gallery-label">Input photograph</figcaption>
+                  <a class="application-image" href="assets/applications/outpaint-input.webp" aria-label="Open input photograph at full resolution">
+                    <img src="assets/applications/outpaint-input.webp" width="1536" height="1024" loading="lazy" alt="Autumn foliage along the shore of a turquoise lake.">
+                  </a>
+                </figure>
+              </div>
+              <figure>
+                <figcaption class="gallery-label">Extended panorama</figcaption>
+                <a class="application-image with-footprint" href="assets/applications/outpaint-result.webp" aria-label="Open extended panorama at full resolution">
+                  <img src="assets/applications/outpaint-result.webp" width="5472" height="1024" loading="lazy" alt="The supplied lakeshore photograph extends into a wide panorama, with the original view outlined.">
+                </a>
+              </figure>
+            </div>
+          </article>
+        </fieldset>
+      </div>
+    </section>
 
-    <!-- Temporarily hidden while the results layout is being revised.
-    <section class="results container" id="results"><div class="section-head"><div><p class="section-kicker">VISUAL RESULTS</p><h2>Look around.<br /><span>Nothing falls apart.</span></h2></div><p class="section-note">Swipe through representative scenes and inspect how geometry-aware generation completes occlusions, depth conflicts and unseen regions.</p></div><div class="tabs" role="tablist"><button class="tab active" data-scene="mountain">01 · MOUNTAIN</button><button class="tab" data-scene="city">02 · CITY</button><button class="tab" data-scene="coverage">03 · COVERAGE</button></div><div class="result-stage"><div class="result-meta"><span id="resultTitle">Equirectangular panorama</span><span id="resultSub">Flexible target view · 5 inputs</span></div><div class="result-image-wrap"><img id="resultImage" src="assets/village-panorama.png" alt="AnyStitch panorama result" /><div class="result-tag">ANY STITCH / OURS</div></div><div class="result-description" id="resultDescription">A single coherent canvas synthesized from a sparse set of mountain views.</div></div><div class="compare-grid"><div class="compare-card"><div class="compare-label">INPUT COVERAGE</div><img src="assets/coverage-input.png" alt="Projected input coverage" /></div><div class="compare-card"><div class="compare-label">HPRoPE MASK</div><img src="assets/coverage-mask.png" alt="Coverage mask visualization" /></div><div class="compare-card"><div class="compare-label">FINAL OUTPUT</div><img src="assets/rope-result.png" alt="Stitched output" /></div></div></section> -->
-
-    <section class="citation container" id="citation"><div class="citation-head"><div><p class="section-kicker">CITATION</p></div><button class="pill solid" id="copyCitation">Copy BibTeX <span>⧉</span></button></div><pre id="bibtex">@article{anystitch2026,
-  title     = {AnyStitch: Generative Large Parallax Image Stitching},
-  author    = {Anonymous Authors},
-  journal   = {ACM Transactions on Graphics},
-  year      = {2026}
-}</pre><div class="citation-links"><a href="assets/AnyStitch-paper.pdf" target="_blank">Read the paper <span>↗</span></a><a href="assets/any-stitch-demo.mp4" target="_blank">Supplementary video <span>↗</span></a><a href="#top">Back to top <span>↑</span></a></div></section>
+    <section class="shell citation section-line" id="citation" aria-labelledby="citation-title">
+      <div><p class="kicker">Publication</p><h2 class="section-title" id="citation-title">Cite AnyStitch</h2><p>ACM Transactions on Graphics<br>Volume 45, Issue 6, Article 264 (2026)</p><a class="quiet-link" href="https://doi.org/10.1145/3842587">DOI 10.1145/3842587</a></div>
+      <div class="bib-card">
+        <div class="bib-tools"><span>BibTeX</span><button type="button" id="copy-citation"><span data-copy-label>Copy BibTeX</span></button></div>
+        <pre id="bibtex">@article{chen2026anystitch,
+  title = {{AnyStitch}: Generative Large Parallax Image Stitching},
+  author = {Chen, Zixuan and Li, Lingen and Zhuang, Junhao
+            and Li, Ruikang and Xue, Tianfan},
+  journal = {ACM Transactions on Graphics},
+  volume = {45},
+  number = {6},
+  articleno = {264},
+  year = {2026},
+  doi = {10.1145/3842587}
+}</pre>
+      </div>
+    </section>
   </main>
-
-  <footer class="footer container"><span>ANY STITCH</span><span>Generative large parallax image stitching · 2026</span><span>✳</span></footer>
-  <script src="script.js"></script>
+  <footer class="shell footer"><span>AnyStitch · SIGGRAPH Asia 2026</span><a href="#top">Back to top</a></footer>
 </body>
 </html>
