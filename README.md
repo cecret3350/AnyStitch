@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://doi.org/10.1145/3842587"><img src="https://img.shields.io/badge/Paper-ACM%20TOG-9c3540" alt="Read the paper on ACM"></a>
-  <a href="https://cecret3350.github.io/AnyStitch/"><img src="https://img.shields.io/badge/Project-Interactive%20demos-17685b" alt="Explore the interactive project page"></a>
+  <a href="https://cecret3350.github.io/AnyStitch/"><img src="https://img.shields.io/badge/Project%20Page-17685b" alt="Project Page"></a>
   <a href="#checkpoints"><img src="https://img.shields.io/badge/Weights-Paper%20%26%20v1-34578a" alt="Download the paper and v1 checkpoints"></a>
 </p>
 
@@ -23,15 +23,12 @@
 
 <p align="center"><em>From top to bottom, the paper shows a two-view rectilinear panorama, a five-view cylindrical panorama, and a 22-view street panorama with parallel projection.</em></p>
 
-**AnyStitch** stitches overlapping photographs taken from different positions into a panorama from a viewpoint you choose. It estimates depth and camera poses, projects the inputs into the target view, and uses a diffusion model to generate the panorama one overlapping patch at a time.
+**AnyStitch** stitches overlapping photos into a panorama from a viewpoint you choose, whether the camera rotates in place or moves between shots. A 3D feed-forward model estimates a depth map and a camera pose for each photo. We use these estimates to project the photos into the target view, then generate the panorama patch by patch with a diffusion model.
 
-[Quick start](#quick-start) · [Benchmark results](#benchmark-results) · [Citation](#citation)
+## 📣 News
 
-## Release notes
-
-**November 29, 2026** · Released inference code, two stitching checkpoints, and panoramas for all 14 scenes in the bundled RISWMR subset.
-
-Use **v1** to stitch new scenes. It resizes input images with Lanczos before estimating geometry, uses each camera’s own intrinsics, and adapts its generation windows when the canvas is under 1024 pixels on either axis. Use the **paper checkpoint and script** to reproduce the published results.
+- **November 29, 2026** · We released [AnyStitch v1](stitch.py), an improved version with several bug fixes. To reproduce the results in the paper, use [`stitch_old.py`](stitch_old.py) with the [paper checkpoint][paper-lora].
+- [ ] Release a cleaned-up version of the training code.
 
 ## Quick start
 
@@ -91,6 +88,34 @@ python stitch.py --scene photos/my_scene --lora /path/to/anystitch_v1.safetensor
 ```
 
 This writes `results/my_run/my_scene.png` from the last camera’s viewpoint. With `--intermediates`, `results/my_run/my_scene/` also contains the per-view projections, the pre-stitch, and the panorama after each patch. By default, custom scenes use a cylindrical projection and an average camera pose. For a spherical panorama, use `--projection equirectangular`. Run `python stitch.py --help` for all options.
+
+## Training data
+
+**AnyStitchSyn** contains 2,192 training pairs rendered from 950 InteriorGS scenes using 3D Gaussian splatting. For each pair, we translate and rotate the camera between two views to create parallax. We then render ground-truth panoramas from a pose halfway between the two input poses in rectilinear, cylindrical, and equirectangular projections.
+
+![Figure 5 from the paper. A floor plan shows the two input camera poses and the target pose. Next to it are the two RGB and depth pairs and the ground-truth panorama in each projection.](docs/assets/training-data.webp)
+
+[Download the training data from Google Drive (`training_data.tar.gz`)](https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=sharing)
+
+The archive opens directly into three projection directories. This example shows one sample after extraction into a directory named `training_data/`.
+
+```text
+training_data/
+├── equirectangular_hr/
+│   └── 0001_839920/
+│       ├── 0001_839920_118_01_A.png
+│       ├── 0001_839920_118_01_B.png
+│       ├── 0001_839920_118_01_C.npy
+│       └── 0001_839920_118_01_GT_crop_C.png
+├── cylindrical_hr/
+│   └── 0001_839920/
+│       └── 0001_839920_118_01_cylindrical_GT_crop_C.png
+└── rectilinear_hr/
+    └── 0001_839920/
+        └── 0001_839920_118_01_rectilinear_GT_crop_C.png
+```
+
+Match files across directories by scene and sample ID. All three projections share the two input images (`_A.png` and `_B.png`) under `equirectangular_hr/`. The accompanying `_C.npy` stores the sample geometry. Each projection directory supplies its own cropped ground-truth target (`*_GT_crop_C.png`).
 
 ## Benchmark results
 
