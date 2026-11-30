@@ -3,11 +3,11 @@
 <p align="center"><strong>SIGGRAPH Asia 2026 · ACM Transactions on Graphics</strong></p>
 
 <p align="center">
-  <a href="https://orcid.org/0009-0006-8283-3664">Zixuan Chen</a><sup>1</sup> ·
-  <a href="https://orcid.org/0000-0002-1313-8717">Lingen Li</a><sup>1</sup> ·
-  <a href="https://orcid.org/0000-0002-1642-0750">Junhao Zhuang</a><sup>2</sup> ·
-  <a href="https://orcid.org/0009-0003-2608-2673">Ruikang Li</a><sup>1</sup> ·
-  <a href="https://orcid.org/0000-0001-5031-6618">Tianfan Xue</a><sup>1,3,4</sup>
+  <a href="https://cecret3350.github.io/">Zixuan Chen</a><sup>1</sup> ·
+  <a href="https://lg-li.github.io/">Lingen Li</a><sup>1</sup> ·
+  <a href="https://zhuang2002.github.io/">Junhao Zhuang</a><sup>2</sup> ·
+  <a href="https://lyricccco.github.io/">Ruikang Li</a><sup>1</sup> ·
+  <a href="https://tianfan.info/">Tianfan Xue</a><sup>1,3,4</sup>
   <br>
   <sup>1</sup>The Chinese University of Hong Kong · <sup>2</sup>Tsinghua University<br>
   <sup>3</sup>Shanghai AI Laboratory · <sup>4</sup>CPII under InnoHK
@@ -15,8 +15,10 @@
 
 <p align="center">
   <a href="https://doi.org/10.1145/3842587"><img src="https://img.shields.io/badge/Paper-ACM%20TOG-9c3540" alt="Read the paper on ACM"></a>
+  <a href="https://arxiv.org/abs/2611.37898"><img src="https://img.shields.io/badge/Paper-arXiv-b31b1b" alt="Read the paper on arXiv"></a>
   <a href="https://cecret3350.github.io/AnyStitch/"><img src="https://img.shields.io/badge/Project%20Page-17685b" alt="Project Page"></a>
   <a href="#checkpoints"><img src="https://img.shields.io/badge/Weights-Paper%20%26%20v1-34578a" alt="Download the paper and v1 checkpoints"></a>
+  <a href="https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=sharing"><img src="https://img.shields.io/badge/Data-Google%20Drive-78539b" alt="Download the AnyStitchSyn training data from Google Drive"></a>
 </p>
 
 ![Two Sydney Opera House photos stitched from either camera viewpoint, followed by panoramas of a pavilion from five views and a residential street from 22 views.](docs/assets/teaser.webp)
@@ -28,7 +30,10 @@
 ## 📣 News
 
 - **November 29, 2026** · We released [AnyStitch v1](stitch.py), an improved version with several bug fixes. To reproduce the results in the paper, use [`stitch_old.py`](stitch_old.py) with the [paper checkpoint][paper-lora].
-- [ ] Release a cleaned-up version of the training code.
+
+## 📝 To-do list
+
+- [ ] Release a cleaned-up version of the training code. (Want a peek before the cleanup? Grab a coffee and explore the [`bk` branch](https://github.com/cecret3350/AnyStitch/tree/bk) ☕)
 
 ## Quick start
 
@@ -95,9 +100,7 @@ This writes `results/my_run/my_scene.png` from the last camera’s viewpoint. Wi
 
 ![Figure 5 from the paper. A floor plan shows the two input camera poses and the target pose. Next to it are the two RGB and depth pairs and the ground-truth panorama in each projection.](docs/assets/training-data.webp)
 
-[Download the training data from Google Drive (`training_data.tar.gz`)](https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=sharing)
-
-The archive opens directly into three projection directories. This example shows one sample after extraction into a directory named `training_data/`.
+You can download the training data from [Google Drive](https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=sharing). The archive opens directly into three projection directories. This example shows one sample after extraction into a directory named `training_data/`.
 
 ```text
 training_data/
