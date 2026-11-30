@@ -34,6 +34,8 @@
 ## 📝 To-do list
 
 - [ ] Release a cleaned-up version of the training code. (Want a peek before the cleanup? Grab a coffee and explore the [`bk` branch](https://github.com/cecret3350/AnyStitch/tree/bk) ☕)
+- [ ] Release the code for stitching extremely large panoramas. For our [104.47 MP Shenzhen demo](https://cecret3350.github.io/AnyStitch/#shenzhen-demo), we stitched 23 views using a more involved two-stage pipeline.
+- [ ] Support more 3D reconstruction methods, including [VGGT-Omega](https://github.com/facebookresearch/vggt-omega), [Glob3R](https://github.com/aigc3d/Glob3R), and [COLMAP](https://github.com/colmap/colmap).
 
 ## Quick start
 
