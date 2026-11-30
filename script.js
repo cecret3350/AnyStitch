@@ -15,7 +15,6 @@ function setupPriorPlayer() {
   const steps = Array.from(player.querySelectorAll('.prior-chapters button'));
   const notes = document.querySelectorAll('.prior-notes section');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const hold = 1650;
   const sweep = 2600;
   let elapsed = 0;
   let frame = 0;
@@ -25,7 +24,7 @@ function setupPriorPlayer() {
   let playOnView = true;
 
   function finished() {
-    return !comparison.hidden && divider.valueAsNumber === 0 && elapsed >= hold + sweep;
+    return !comparison.hidden && divider.valueAsNumber === 0 && elapsed >= sweep;
   }
 
   function render() {
@@ -36,6 +35,11 @@ function setupPriorPlayer() {
       if (i === index) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
+    if (comparison.hidden && Number.isFinite(video.duration)) {
+      const start = Number(steps[index].dataset.start);
+      const end = Number(steps[index + 1].dataset.start ?? video.duration);
+      player.style.setProperty('--chapter-progress', (video.currentTime - start) / (end - start));
+    }
     notes[0].toggleAttribute('data-current', comparison.hidden);
     notes[1].toggleAttribute('data-current', !comparison.hidden);
     if (playing) transport.textContent = 'Pause';
@@ -47,6 +51,7 @@ function setupPriorPlayer() {
   function showSplit(percent) {
     divider.value = Math.round(percent);
     updateComparison(comparison, divider, 'geometric projection', 'generated panorama', percent);
+    player.style.setProperty('--chapter-progress', 1 - percent / 100);
   }
 
   function pause() {
@@ -87,18 +92,16 @@ function setupPriorPlayer() {
       await Promise.all(Array.from(comparison.querySelectorAll('img'), img => img.decode()));
       if (ticket !== revision) return;
       if (reduced.matches) {
-        elapsed = hold + sweep;
+        elapsed = sweep;
         showSplit(0);
         pause();
         return;
       }
-      // Keep the marked projection still before revealing the matching generated frame.
       const start = performance.now() - elapsed;
       function tick(now) {
-        elapsed = Math.min(now - start, hold + sweep);
-        const progress = Math.max(0, (elapsed - hold) / sweep);
-        showSplit(100 * (1 - progress));
-        if (elapsed < hold + sweep) frame = requestAnimationFrame(tick);
+        elapsed = Math.min(now - start, sweep);
+        showSplit(100 * (1 - elapsed / sweep));
+        if (elapsed < sweep) frame = requestAnimationFrame(tick);
         else pause();
       }
       frame = requestAnimationFrame(tick);
@@ -142,7 +145,7 @@ function setupPriorPlayer() {
   divider.addEventListener('input', () => {
     takeOverDivider();
     const percent = divider.valueAsNumber;
-    elapsed = percent === 100 ? 0 : hold + sweep * (1 - percent / 100);
+    elapsed = sweep * (1 - percent / 100);
     showSplit(percent);
     render();
   });
@@ -409,6 +412,12 @@ function setupCitation() {
   });
 }
 
+const roofDivider = document.getElementById('roof-divider');
+function updateRoofComparison() {
+  updateComparison(roofDivider.closest('.roof-compare'), roofDivider, 'geometric projection', 'AnyStitch');
+}
+roofDivider.addEventListener('input', updateRoofComparison);
+updateRoofComparison();
 setupPriorPlayer();
 setupHprStages();
 setupChallengeTabs();

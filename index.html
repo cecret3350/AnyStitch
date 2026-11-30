@@ -6,14 +6,17 @@
   <meta name="theme-color" content="#f7f7f0">
   <meta name="description" content="Explore AnyStitch, a generative method for stitching photographs taken from different positions into wide panoramas. ACM TOG, SIGGRAPH Asia 2026.">
   <title>AnyStitch — Generative Large Parallax Image Stitching</title>
-  <link rel="stylesheet" href="styles.css?v=45ca39e15402">
-  <script src="script.js?v=a9f37533da58" defer></script>
+  <link rel="stylesheet" href="styles.css?v=wordmark25">
+  <link rel="preload" as="image" fetchpriority="high" href="assets/gallery/shenzhen/inputs/0441-original.jpg">
+  <link rel="stylesheet" href="panorama.css?v=wordmark25">
+  <script src="script.js?v=motion7" defer></script>
+  <script src="panorama.js?v=firstview24" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <nav class="shell nav" aria-label="Main navigation">
-      <a class="wordmark" href="#top" aria-label="AnyStitch home"><span class="mark" aria-hidden="true">✳</span>AnyStitch</a>
+      <a class="wordmark" href="#top" aria-label="AnyStitch home">Any<i>Stitch</i></a>
       <div class="nav-links">
         <a href="#method">Method</a>
         <a href="#method-comparison">Compare</a>
@@ -25,40 +28,92 @@
   </header>
 
   <main id="main">
-    <section class="shell" aria-labelledby="title">
-      <div class="masthead">
-        <div>
-          <p class="venue"><span>SIGGRAPH Asia 2026</span><i aria-hidden="true"></i><span class="journal-long">ACM Transactions on Graphics</span><abbr class="journal-short" title="ACM Transactions on Graphics">ACM TOG</abbr></p>
-          <h1 id="title">AnyStitch</h1>
-          <p class="paper-title">Generative Large Parallax Image Stitching</p>
-        </div>
-        <div class="byline">
-          <p class="authors">
-            <a href="https://orcid.org/0009-0006-8283-3664">Zixuan Chen</a>,
-            <a href="https://orcid.org/0000-0002-1313-8717">Lingen Li</a>,
-            <a href="https://orcid.org/0000-0002-1642-0750">Junhao Zhuang</a>,
-            <a href="https://orcid.org/0009-0003-2608-2673">Ruikang Li</a>,
-            <a href="https://orcid.org/0000-0001-5031-6618">Tianfan Xue</a>
-          </p>
-          <details class="affiliations">
-            <summary>Author affiliations</summary>
-            <p>Chen, Lingen Li, Ruikang Li and Xue are with The Chinese University of Hong Kong. Zhuang is with Tsinghua University. Xue is also affiliated with Shanghai AI Laboratory and CPII under InnoHK.</p>
-          </details>
-          <div class="resources" aria-label="Project resources">
-            <a href="https://github.com/cecret3350/AnyStitch">GitHub</a>
-            <a href="https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=drive_link">Dataset</a>
+    <section class="opening" id="skyline-tour" aria-labelledby="title">
+      <div class="opening-heading shell">
+        <div><p class="opening-venue">SIGGRAPH Asia 2026 <span aria-hidden="true">/</span> ACM TOG Journal Track</p><h1 id="title">Any<i>Stitch</i></h1></div>
+        <p class="opening-subtitle">Generative Large Parallax <br>Image Stitching</p>
+      </div>
+      <div class="film-copy shell" hidden>
+        <p class="film-line"><strong></strong><span></span></p><p class="film-subline"></p>
+      </div>
+      <figure id="shenzhen-demo" class="assembly" aria-label="Shenzhen panorama stitched from 23 input views">
+        <div class="assembly-stage" id="assembly-stage" role="img" aria-label="A close-up of the stadium in one input photograph pulls back to the 23 input photographs. They converge on their approximate positions in the final skyline.">
+          <img class="assembled-image" src="assets/gallery/shenzhen/shenzhen-detail.webp" width="8192" height="1281" alt="">
+          <div id="tour-tiles" aria-hidden="true" inert></div>
+          <div class="input-planes" aria-hidden="true">
+            <img class="opening-photo" fetchpriority="high" src="assets/gallery/shenzhen/inputs/0441-original.jpg" width="1920" height="1280" alt="">
           </div>
         </div>
-      </div>
-      <figure class="intro-demo" id="shenzhen-demo">
-        <video controls playsinline preload="none" width="1920" height="1080" poster="assets/gallery/shenzhen-panorama-poster.webp" aria-labelledby="shenzhen-caption">
-          <source src="assets/gallery/shenzhen-panorama-v4.mp4" type="video/mp4">
-          <a href="assets/gallery/shenzhen-panorama-v4.mp4">Watch the Shenzhen panorama demo</a>
-        </video>
-        <figcaption id="shenzhen-caption">A 104.47-megapixel panorama of Shenzhen at dusk, stitched from 23 views.</figcaption>
+        <div class="tour-map" hidden>
+          <div class="tour-map-image"><img src="assets/gallery/shenzhen/shenzhen-overview.webp" alt="" width="1920" height="300">
+            <i aria-hidden="true"></i>
+            <input type="range" min="0" max="1000" value="0" aria-label="Pan across the full panorama">
+          </div>
+          <span>25,846 pixels wide</span>
+          <button class="end-motion" type="button" hidden>Pause motion</button>
+        </div>
+        <figcaption class="assembly-caption shell">
+          <div><p class="assembly-place">Shenzhen at dusk</p><p class="assembly-spec">23 views <span>/</span> 104.47 MP</p></div>
+          <div class="assembly-controls">
+            <div class="assembly-loading" hidden>
+              <span role="status">Loading panorama…</span>
+              <div class="loading-strip" aria-hidden="true"><i></i></div>
+            </div>
+            <div class="assembly-transport" hidden>
+              <div class="assembly-chapters" aria-label="Choose a viewpoint">
+                <button type="button" data-cue="0">Close-up</button>
+                <button type="button" data-cue="7448">Inputs</button>
+                <button type="button" data-cue="13100">Panorama</button>
+                <button type="button" data-cue="16000">Tour</button>
+              </div>
+              <button id="assembly-play" type="button" aria-label="Play assembly">Play</button>
+              <input id="assembly-time" type="range" min="0" max="1000" value="0" aria-label="Scrub through the opening close-up, the input views, and the full panorama and its skyline tour">
+            </div>
+          </div>
+          <a class="explore-link" data-explore href="assets/gallery/shenzhen/shenzhen-full.jpg">Explore panorama</a>
+        </figcaption>
       </figure>
     </section>
+    <section class="paper-credits shell" id="authors" aria-labelledby="authors-title">
+      <h2 id="authors-title">Authors</h2>
+      <ul class="authors">
+        <li><a href="https://cecret3350.github.io/" aria-describedby="aff-1">Zixuan Chen</a><sup aria-hidden="true">1</sup></li>
+        <li><a href="https://lg-li.github.io/" aria-describedby="aff-1">Lingen Li</a><sup aria-hidden="true">1</sup></li>
+        <li><a href="https://zhuang2002.github.io/" aria-describedby="aff-2">Junhao Zhuang</a><sup aria-hidden="true">2</sup></li>
+        <li><a href="https://lyricccco.github.io/" aria-describedby="aff-1">Ruikang Li</a><sup aria-hidden="true">1</sup></li>
+        <li><a href="https://tianfan.info/" aria-describedby="aff-1 aff-3 aff-4">Tianfan Xue</a><sup aria-hidden="true">1,3,4</sup></li>
+      </ul>
+      <ol class="affiliations" aria-label="Author affiliations">
+        <li><sup aria-hidden="true">1</sup><span id="aff-1">The Chinese University of Hong Kong</span></li>
+        <li><sup aria-hidden="true">2</sup><span id="aff-2">Tsinghua University</span></li>
+        <li><sup aria-hidden="true">3</sup><span id="aff-3">Shanghai AI Laboratory</span></li>
+        <li><sup aria-hidden="true">4</sup><span id="aff-4">CPII under InnoHK</span></li>
+      </ol>
+      <nav class="resources" aria-label="Project resources">
+        <a href="https://github.com/cecret3350/AnyStitch">GitHub</a>
+        <a href="https://drive.google.com/file/d/1ANwKvcfJ5xPwu9cyQu_lSBRCDi1VAU3c/view?usp=drive_link">Dataset</a>
+        <a href="https://drive.google.com/drive/folders/1mZIELHAqLJ7cP-nuhiv4f6KY0n-cNgH1?usp=sharing">Model weights</a>
+        <a class="panorama-film" href="assets/gallery/shenzhen-panorama-v4.mp4">Watch the Shenzhen demo <span>0:39</span></a>
+      </nav>
+    </section>
 
+    <section id="sydney" class="roof-study" aria-labelledby="roof-title">
+      <div class="roof-layout shell">
+        <div class="roof-copy">
+          <h2 id="roof-title" class="section-title">Stitching with parallax</h2>
+          <p>Two photographs, taken from different positions. Project them into the same view and a gap opens along the sail. Drag the divider across the roofline to see how AnyStitch closes the gap.</p>
+          <div class="roof-links"><a href="#method-hierarchical">Follow a patch</a><a href="#method-spatial">See how the panorama grows</a></div>
+        </div>
+        <figure class="roof-figure">
+          <div class="roof-compare">
+            <div class="roof-result"></div><div class="roof-geometry"></div>
+            <div class="roof-rule"><span aria-hidden="true">‹ ›</span></div>
+            <input type="range" id="roof-divider" min="0" max="100" value="50" aria-label="Geometric projection visible on the left">
+          </div>
+          <figcaption><span>Geometric projection</span><span>AnyStitch</span></figcaption>
+        </figure>
+      </div>
+    </section>
     <section id="method" class="shell method section-line" aria-labelledby="method-title">
       <div class="section-intro">
         <h2 id="method-title" class="section-title">How AnyStitch works</h2>
@@ -81,11 +136,11 @@
           <span class="prior-anchor" id="method-geometry" aria-hidden="true"></span>
           <span class="prior-anchor" id="method-generative" aria-hidden="true"></span>
           <div class="prior-stage" id="prior-stage">
-            <video id="geometry-process" controls muted playsinline preload="metadata" width="1280" height="720" poster="assets/method-figures/geometry-process-poster.webp?v=feed-forward" aria-label="A 3D feed-forward model estimates poses and depth maps for two Sydney Harbour photos. Their pixels form a shared point cloud, shown from a camera halfway between the inputs."><source src="assets/method-figures/geometry-process.mp4?v=feed-forward" type="video/mp4"><a href="assets/method-figures/geometry-process.mp4?v=feed-forward">Open the 3D reconstruction sequence</a></video>
+            <video id="geometry-process" controls muted playsinline preload="metadata" width="1280" height="720" poster="assets/method-figures/geometry-process-poster.webp?v=feed-forward" aria-label="A 3D feed-forward model estimates poses and depth maps for two Sydney Harbour photos. Their pixels form a shared point cloud, shown from a camera halfway between the inputs."><source src="assets/method-figures/geometry-process.mp4?v=motion7" type="video/mp4"><a href="assets/method-figures/geometry-process.mp4?v=motion7">Open the 3D reconstruction sequence</a></video>
             <div class="compare-stage generative-compare" id="generative-compare" hidden>
-              <img src="assets/method-figures/sydney-average-anystitch.webp" width="1521" height="728" decoding="async" draggable="false" alt="Generated Sydney panorama with a single tower outline, a continuous roof edge and a clean waterfront pole.">
+              <img loading="lazy" src="assets/method-figures/sydney-average-anystitch.webp" width="1521" height="728" decoding="async" draggable="false" alt="Generated Sydney panorama with a single tower outline, a continuous roof edge and a clean waterfront pole.">
               <div class="compare-before">
-                <img src="assets/method-figures/sydney-average-prestitch.webp" width="1521" height="728" decoding="async" draggable="false" alt="Geometric projection at the same target camera. Three outlines locate a doubled tower, a hole along an Opera House sail and stray points by the waterfront pole.">
+                <img loading="lazy" src="assets/method-figures/sydney-average-prestitch.webp" width="1521" height="728" decoding="async" draggable="false" alt="Geometric projection at the same target camera. Three outlines locate a doubled tower, a hole along an Opera House sail and stray points by the waterfront pole.">
                 <span class="projection-mark tower-mark" aria-hidden="true"><span>Doubled tower</span></span>
                 <span class="projection-mark sail-mark" aria-hidden="true"><span>Occlusion hole</span></span>
                 <span class="projection-mark pole-mark" aria-hidden="true"><span>Stray points</span></span>
@@ -134,7 +189,7 @@
                       <rect class="crop-box" x="0" y="97" width="96" height="236"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-talk/detail-input.webp" width="96" height="236" alt="The thin diagonal crane boom in the original photograph.">
+                  <img loading="lazy" class="result-detail" src="assets/method-talk/detail-input.webp" width="96" height="236" alt="The thin diagonal crane boom in the original photograph.">
                 </figure>
                 <input type="radio" id="result-rgb-2" name="result-rgb">
                 <label for="result-rgb-2">Warped RGB</label>
@@ -145,7 +200,7 @@
                       <rect class="crop-box" x="4" y="105" width="102" height="250"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-figures/crane-warped-detail.webp" width="102" height="250" alt="Black gaps interrupt the crane and the surrounding building in the projected pixels.">
+                  <img loading="lazy" class="result-detail" src="assets/method-figures/crane-warped-detail.webp" width="102" height="250" alt="Black gaps interrupt the crane and the surrounding building in the projected pixels.">
                 </figure>
                 <input type="radio" id="result-rgb-3" name="result-rgb" checked>
                 <label for="result-rgb-3">RGB baseline</label>
@@ -156,7 +211,7 @@
                       <rect class="crop-box" x="4" y="105" width="102" height="250"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-figures/crane-rgb-detail.webp" width="102" height="250" alt="The RGB-conditioned output fills the gaps but changes the crane’s outline.">
+                  <img loading="lazy" class="result-detail" src="assets/method-figures/crane-rgb-detail.webp" width="102" height="250" alt="The RGB-conditioned output fills the gaps but changes the crane’s outline.">
                 </figure>
               </div>
             </fieldset>
@@ -190,7 +245,7 @@
                       <rect class="crop-box" x="0" y="97" width="96" height="236"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-talk/detail-input.webp" width="96" height="236" alt="The thin diagonal crane boom in the original photograph.">
+                  <img loading="lazy" class="result-detail" src="assets/method-talk/detail-input.webp" width="96" height="236" alt="The thin diagonal crane boom in the original photograph.">
                 </figure>
                 <input type="radio" id="result-projected-2" name="result-projected">
                 <label for="result-projected-2">RGB baseline</label>
@@ -201,7 +256,7 @@
                       <rect class="crop-box" x="4" y="105" width="102" height="250"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-figures/crane-rgb-detail.webp" width="102" height="250" alt="The RGB-conditioned output fills the gaps but changes the crane’s outline.">
+                  <img loading="lazy" class="result-detail" src="assets/method-figures/crane-rgb-detail.webp" width="102" height="250" alt="The RGB-conditioned output fills the gaps but changes the crane’s outline.">
                 </figure>
                 <input type="radio" id="result-projected-3" name="result-projected" checked>
                 <label for="result-projected-3">Projected RoPE</label>
@@ -212,7 +267,7 @@
                       <rect class="crop-box" x="4" y="105" width="102" height="250"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-figures/crane-projected-detail.webp" width="102" height="250" alt="Projected RoPE recovers the slender boom visible in the source photograph.">
+                  <img loading="lazy" class="result-detail" src="assets/method-figures/crane-projected-detail.webp" width="102" height="250" alt="Projected RoPE recovers the slender boom visible in the source photograph.">
                 </figure>
               </div>
             </fieldset>
@@ -260,7 +315,7 @@
                       <rect class="crop-box" x="231" y="549" width="86" height="115"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-talk/pole-reference.webp" width="86" height="115" alt="In the input photograph the pole meets the middle of its white base.">
+                  <img loading="lazy" class="result-detail" src="assets/method-talk/pole-reference.webp" width="86" height="115" alt="In the input photograph the pole meets the middle of its white base.">
                 </figure>
                 <input type="radio" id="result-hierarchical-2" name="result-hierarchical">
                 <label for="result-hierarchical-2">Projected RoPE</label>
@@ -271,7 +326,7 @@
                       <rect class="crop-box" x="391" y="564" width="86" height="115"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-talk/pole-dense.webp" width="86" height="115" alt="The generated pole shifts to the right of the white base.">
+                  <img loading="lazy" class="result-detail" src="assets/method-talk/pole-dense.webp" width="86" height="115" alt="The generated pole shifts to the right of the white base.">
                 </figure>
                 <input type="radio" id="result-hierarchical-3" name="result-hierarchical" checked>
                 <label for="result-hierarchical-3">HPRoPE</label>
@@ -282,7 +337,7 @@
                       <rect class="crop-box" x="391" y="564" width="86" height="115"/>
                     </svg>
                   </div>
-                  <img class="result-detail" src="assets/method-talk/pole-hprope.webp" width="86" height="115" alt="The pole is aligned above the base in the final generated panorama.">
+                  <img loading="lazy" class="result-detail" src="assets/method-talk/pole-hprope.webp" width="86" height="115" alt="The pole is aligned above the base in the final generated panorama.">
                 </figure>
               </div>
             </fieldset>
@@ -331,7 +386,7 @@
                 <figure id="hpr-attention" class="head-diagram" aria-label="One DiT self-attention layer uses both sets of projected positions.">
                   <div class="head-inputs">
                     <div class="head-input">
-                      <span class="head-tokens" aria-hidden="true"><img src="assets/method-figures/token-pole.webp" width="16" height="16" alt=""><img src="assets/method-figures/token-base.webp" width="16" height="16" alt=""><i>…</i></span>
+                      <span class="head-tokens" aria-hidden="true"><img loading="lazy" src="assets/method-figures/token-pole.webp" width="16" height="16" alt=""><img loading="lazy" src="assets/method-figures/token-base.webp" width="16" height="16" alt=""><i>…</i></span>
                       <span>Input image tokens</span>
                     </div>
                     <span class="head-plus" aria-hidden="true">+</span>
@@ -348,12 +403,12 @@
                       <div class="head-group dense-heads">
                         <span>½ of heads</span>
                         <strong>Dense-depth RoPE</strong>
-                        <span class="head-coordinate"><img src="assets/method-figures/token-pole.webp" width="16" height="16" alt="Pole patch"><code>(450, 580) px</code></span>
+                        <span class="head-coordinate"><img loading="lazy" src="assets/method-figures/token-pole.webp" width="16" height="16" alt="Pole patch"><code>(450, 580) px</code></span>
                       </div>
                       <div class="head-group median-heads">
                         <span>½ of heads</span>
                         <strong>Median-depth RoPE</strong>
-                        <span class="head-coordinate"><img src="assets/method-figures/token-pole.webp" width="16" height="16" alt="Pole patch"><code>(533, 580) px</code></span>
+                        <span class="head-coordinate"><img loading="lazy" src="assets/method-figures/token-pole.webp" width="16" height="16" alt="Pole patch"><code>(533, 580) px</code></span>
                       </div>
                     </div>
                   </div>
@@ -451,7 +506,7 @@
                       <rect class="crop-box" x="1082" y="0" width="838" height="729"/>
                     </svg>
                   </div>
-                  <a class="detail-zoom" href="assets/method-talk/suv-reference.webp" aria-label="Open the full-size Input view patch"><img class="result-detail" src="assets/method-talk/suv-reference.webp" width="838" height="729" alt="A dark blue SUV parked in front of a pale garage in the input view."></a>
+                  <a class="detail-zoom" href="assets/method-talk/suv-reference.webp" aria-label="Open the full-size Input view patch"><img loading="lazy" class="result-detail" src="assets/method-talk/suv-reference.webp" width="838" height="729" alt="A dark blue SUV parked in front of a pale garage in the input view."></a>
                 </figure>
                 <input type="radio" id="result-relative-2" name="result-relative">
                 <label for="result-relative-2">Global RoPE</label>
@@ -462,7 +517,7 @@
                       <rect class="crop-box" x="7633" y="157" width="909" height="791"/>
                     </svg>
                   </div>
-                  <a class="detail-zoom" href="assets/method-talk/suv-global.webp" aria-label="Open the full-size Global RoPE patch"><img class="result-detail" src="assets/method-talk/suv-global.webp" width="909" height="791" alt="Global RoPE shifts the color and distorts the SUV and garage wall."></a>
+                  <a class="detail-zoom" href="assets/method-talk/suv-global.webp" aria-label="Open the full-size Global RoPE patch"><img loading="lazy" class="result-detail" src="assets/method-talk/suv-global.webp" width="909" height="791" alt="Global RoPE shifts the color and distorts the SUV and garage wall."></a>
                 </figure>
                 <input type="radio" id="result-relative-3" name="result-relative" checked>
                 <label for="result-relative-3">Window-relative RoPE</label>
@@ -473,7 +528,7 @@
                       <rect class="crop-box" x="7633" y="157" width="909" height="791"/>
                     </svg>
                   </div>
-                  <a class="detail-zoom" href="assets/method-talk/suv-relative.webp" aria-label="Open the full-size Window-relative RoPE patch"><img class="result-detail" src="assets/method-talk/suv-relative.webp" width="909" height="791" alt="The window-relative result preserves the dark blue SUV and the garage outline."></a>
+                  <a class="detail-zoom" href="assets/method-talk/suv-relative.webp" aria-label="Open the full-size Window-relative RoPE patch"><img loading="lazy" class="result-detail" src="assets/method-talk/suv-relative.webp" width="909" height="791" alt="The window-relative result preserves the dark blue SUV and the garage outline."></a>
                 </figure>
               </div>
             </fieldset>
@@ -817,7 +872,7 @@
           </div>
         </article>
       </fieldset>
-      <details id="comparison-scores" class="comparison-scores" hidden>
+      <details id="comparison-scores" class="comparison-scores">
         <summary>Two-view benchmark scores</summary>
         <div class="comparison-score-body">
           <div>
@@ -888,38 +943,38 @@
                   <p>23 aerial views form a 104.47-megapixel panorama of Shenzhen at dusk. Drag the detail view or select a point on the map to explore the skyline.</p>
                 </div>
                 <figure class="panorama-gallery">
-                  <figcaption class="gallery-label">Input sequence <span>23 photographs in capture order</span></figcaption>
+                  <figcaption class="gallery-label">Input views <span>In capture order</span></figcaption>
                   <ol class="shenzhen-input-sequence" aria-label="Shenzhen input photographs">
-                    <li><img src="assets/gallery/shenzhen/inputs/0418.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 1 of 23, frame 0418."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0419.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 2 of 23, frame 0419."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0425.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 3 of 23, frame 0425."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0433.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 4 of 23, frame 0433."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0435.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 5 of 23, frame 0435."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0441.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 6 of 23, frame 0441."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0445.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 7 of 23, frame 0445."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0449.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 8 of 23, frame 0449."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0452.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 9 of 23, frame 0452."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0457.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 10 of 23, frame 0457."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0462.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 11 of 23, frame 0462."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0466.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 12 of 23, frame 0466."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0471.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 13 of 23, frame 0471."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0473.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 14 of 23, frame 0473."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0476.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 15 of 23, frame 0476."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0481.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 16 of 23, frame 0481."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0484.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 17 of 23, frame 0484."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0488.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 18 of 23, frame 0488."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0489.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 19 of 23, frame 0489."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0495.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 20 of 23, frame 0495."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0497.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 21 of 23, frame 0497."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0503.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 22 of 23, frame 0503."></li>
-                    <li><img src="assets/gallery/shenzhen/inputs/0504.webp" width="420" height="280" loading="lazy" alt="Shenzhen input 23 of 23, frame 0504."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0418.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 1 of 23, frame 0418."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0419.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 2 of 23, frame 0419."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0425.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 3 of 23, frame 0425."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0433.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 4 of 23, frame 0433."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0435.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 5 of 23, frame 0435."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0441.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 6 of 23, frame 0441."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0445.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 7 of 23, frame 0445."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0449.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 8 of 23, frame 0449."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0452.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 9 of 23, frame 0452."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0457.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 10 of 23, frame 0457."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0462.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 11 of 23, frame 0462."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0466.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 12 of 23, frame 0466."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0471.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 13 of 23, frame 0471."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0473.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 14 of 23, frame 0473."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0476.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 15 of 23, frame 0476."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0481.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 16 of 23, frame 0481."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0484.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 17 of 23, frame 0484."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0488.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 18 of 23, frame 0488."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0489.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 19 of 23, frame 0489."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0495.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 20 of 23, frame 0495."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0497.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 21 of 23, frame 0497."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0503.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 22 of 23, frame 0503."></li>
+                    <li><img src="assets/gallery/shenzhen/inputs/0504.webp" width="420" height="280" loading="lazy" alt="Shenzhen input photograph 23 of 23, frame 0504."></li>
                   </ol>
                   <div class="gallery-label">Full panorama</div>
                   <div id="shenzhen-map" class="panorama-map">
                     <img draggable="false" src="assets/gallery/shenzhen/shenzhen-overview.webp" width="1920" height="300" loading="lazy" alt="Complete Shenzhen waterfront panorama, including the stadium, towers and distant hills.">
                     <span class="panorama-window" id="shenzhen-window" aria-hidden="true"></span>
                   </div>
-                  <div class="gallery-label">Detail view <a href="assets/gallery/shenzhen/shenzhen-full.jpg">Open full resolution</a></div>
+                  <div class="gallery-label">Detail view <a data-explore href="assets/gallery/shenzhen/shenzhen-full.jpg">Explore full resolution</a></div>
                   <div class="pan-control">
                     <label for="shenzhen-range">Pan across Shenzhen</label>
                     <input id="shenzhen-range" type="range" min="0" max="100" step="1" value="0" aria-controls="shenzhen-viewport">
@@ -1038,6 +1093,11 @@
       </div>
     </section>
   </main>
+  <dialog class="zoom-dialog" aria-labelledby="zoom-title">
+    <header><div><p class="opening-venue">25,846 × 4,042 pixels</p><h2 id="zoom-title">Shenzhen at dusk</h2></div><button type="button" data-close>Close</button></header>
+    <div id="zoom-surface" aria-label="Panorama. Drag to pan or pinch to zoom." tabindex="0"></div>
+    <div class="zoom-tools"><span>Drag to pan · Scroll or pinch to zoom</span><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="home">Fit</button><a href="assets/gallery/shenzhen/shenzhen-full.jpg">Original JPEG</a></div>
+  </dialog>
   <footer class="shell footer"><span>AnyStitch · SIGGRAPH Asia 2026</span><a href="#top">Back to top</a></footer>
 </body>
 </html>

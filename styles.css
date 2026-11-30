@@ -25,10 +25,9 @@ section[id] { scroll-margin-top: 85px; }
 .skip-link:focus { top: 1rem; }
 
 .site-header { position: sticky; top: 0; z-index: 8; border-bottom: 1px solid var(--line); background: var(--paper); }
-.nav, .nav-links, .wordmark, .venue, .resources, .gallery-label, .bib-tools, .footer { display: flex; align-items: center; }
+.nav, .nav-links, .venue, .resources, .gallery-label, .bib-tools, .footer { display: flex; align-items: center; }
 .nav { min-height: 65px; justify-content: space-between; gap: 20px; }
-.wordmark { gap: 7px; color: var(--ink); text-decoration: none; font-size: 1.22rem; font-weight: 700; letter-spacing: -.045em; line-height: 1; }
-.mark { color: #59803b; font: 1.8rem/1 Arial, sans-serif; }
+.wordmark { white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 1.22rem; font-weight: 700; letter-spacing: -.045em; line-height: 1; }
 .nav-links { gap: clamp(14px, 2.7vw, 36px); font-size: .93rem; }
 .nav-links a { text-decoration: none; }
 .nav-links a:hover, .authors a:hover { text-decoration: underline; }
@@ -46,12 +45,6 @@ section[id] { scroll-margin-top: 85px; }
 h1 { margin: 15px 0 10px -0.055em; font-size: clamp(4.1rem, 8.4vw, 7.8rem); line-height: .88; font-weight: 550; letter-spacing: -.052em; }
 .paper-title { font-size: clamp(1.25rem, 2.22vw, 2.05rem); line-height: 1.17; letter-spacing: -.05em; }
 .intro-demo { margin-bottom: clamp(32px, 4.5vw, 64px); scroll-margin-top: 85px; }
-.byline { max-width: 350px; padding-bottom: 2px; }
-.authors { font-size: 1rem; line-height: 1.65; color: var(--ink); }
-.authors a { white-space: nowrap; text-decoration: none; }
-.affiliations { margin: 3px 0 12px; color: var(--muted); font-size: .875rem; }
-.affiliations summary { width: fit-content; cursor: pointer; }
-.affiliations p { margin-top: .5rem; }
 .resources { flex-wrap: wrap; gap: 17px; font-size: .93rem; font-weight: 600; }
 .resources a, .quiet-link, .footer a { text-decoration-thickness: 1px; text-decoration-color: #7f9075; }
 .resources a:hover, .quiet-link:hover, .footer a:hover { color: var(--green); text-decoration-thickness: 2px; }
@@ -172,6 +165,8 @@ video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; bo
 .prior-chapters button, .challenge-steps button { border: 0; border-top: 2px solid var(--line); background: transparent; color: var(--muted); }
 .prior-chapters button:hover, .challenge-steps button:hover { background: #eaf0e1; }
 .prior-chapters button[aria-current="step"], .challenge-steps button[aria-current="step"] { color: var(--ink); border-top-color: var(--green); background: #e4ebd8; }
+.prior-chapters button[aria-current="step"] { position: relative; border-top-color: var(--line); }
+.prior-chapters button[aria-current="step"]::before { content: ""; position: absolute; inset: -2px 0 auto; height: 3px; background: var(--green); transform: scaleX(var(--chapter-progress, 0)); transform-origin: left; }
 .prior-fallback { margin-top: 8px; color: var(--muted); font-size: .9rem; }
 .challenge-overview { margin-top: clamp(42px, 6vw, 86px); padding-top: clamp(24px, 3.3vw, 48px); border-top: 1px solid var(--line); scroll-margin-top: 84px; }
 .challenge-overview .section-title { font-size: clamp(2.15rem, 3.3vw, 3.15rem); }
@@ -515,13 +510,9 @@ video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; bo
   .nav { min-height: 56px; gap: 10px; }
   .nav-links { gap: 14px; font-size: .875rem; }
   .nav-paper { padding: .32rem .66rem; }
-  .wordmark { gap: 3px; font-size: 1.08rem; }
-  .mark { font-size: 1.45rem; }
+  .wordmark { font-size: 1.08rem; }
   .masthead, .citation, .section-intro { grid-template-columns: minmax(0, 1fr); }
   .masthead { padding-top: 30px; gap: 16px; }
-  .byline { max-width: none; }
-  .byline .authors { font-size: .94rem; }
-  .affiliations { margin-bottom: 8px; }
   .section-intro { gap: 12px; }
   .section-title { max-width: 20ch; }
   .gallery-label { margin-bottom: 6px; }
@@ -541,7 +532,6 @@ video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; bo
   .nav-paper { padding-inline: .45rem; }
 }
 @media (max-width: 360px) {
-  .wordmark .mark { display: none; }
   .nav-links { gap: 8px; }
   .nav { gap: 8px; }
 }
