@@ -98,7 +98,7 @@ This writes `results/my_run/my_scene.png` from the last camera’s viewpoint. Wi
 
 ## Training data
 
-**AnyStitchSyn** contains 2,192 training pairs rendered from 950 [InteriorGS](https://huggingface.co/datasets/spatialverse/InteriorGS) scenes using 3D Gaussian splatting. For each pair, we translate and rotate the camera between two views to create parallax. We then render ground-truth panoramas from a pose halfway between the two input poses in rectilinear, cylindrical, and equirectangular projections.
+**AnyStitchSyn** contains 2,191 training pairs rendered from 950 [InteriorGS](https://huggingface.co/datasets/spatialverse/InteriorGS) scenes using 3D Gaussian splatting. For each pair, we translate and rotate the camera between two views to create parallax. We then render ground-truth panoramas from a pose halfway between the two input poses in rectilinear, cylindrical, and equirectangular projections.
 
 ![Figure 5 from the paper. A floor plan shows the two input camera poses and the target pose. Next to it are the two RGB and depth pairs and the ground-truth panorama in each projection.](docs/assets/training-data.webp)
 
@@ -121,6 +121,10 @@ training_data/
 ```
 
 Match files across directories by scene and sample ID. All three projections share the two input images (`_A.png` and `_B.png`) under `equirectangular_hr/`. The accompanying `_C.npy` stores the sample geometry. Each projection directory supplies its own cropped ground-truth target (`*_GT_crop_C.png`).
+
+## Test data
+
+The **AnyStitchSyn** test set contains 100 image pairs from 50 held-out InteriorGS scenes. Each pair has a ground-truth panorama in rectilinear projection. You can download the test data from [Google Drive](https://drive.google.com/file/d/1928IBUaLjKEYJEunYQYNUzikwSaWTz7r/view?usp=drive_link).
 
 ## Benchmark results
 
